@@ -12,6 +12,7 @@ import com.nhuhuy.replee.core.model.chat.SearchHistoryResult
 import com.nhuhuy.replee.core.model.error_handling.onFailure
 import com.nhuhuy.replee.core.model.error_handling.onSuccess
 import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
 import com.nhuhuy.replee.core.presentation.navigator.Navigator
 import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.core.presentation.navigator.Profile
@@ -44,8 +45,8 @@ class HomeViewModel @AssistedInject constructor(
     @Assisted private val currentUserId: String,
     private val navigator: Navigator,
     private val setUserOnlineUseCase: SetUserOnlineUseCase,
-    private val getSearchHistoryUseCase: GetSearchHistoryUseCase,
-    private val observeLocalConversationListUseCase: ObserveLocalConversationListUseCase,
+    getSearchHistoryUseCase: GetSearchHistoryUseCase,
+    observeLocalConversationListUseCase: ObserveLocalConversationListUseCase,
     private val saveConversationListUseCase: SaveConversationListUseCase,
     private val updateCurrentAccountUseCase: UpdateCurrentAccountUseCase,
     private val getCurrentAccountUseCase: GetCurrentAccountUseCase,
@@ -107,9 +108,13 @@ class HomeViewModel @AssistedInject constructor(
 
                 is HomeAction.OnHomeClick -> {
                     val conversation = action.conversation
+                    val context = ConversationContext(
+                        owner = currentUserId,
+                        otherUser = conversation.otherUserId
+                    )
                     navigator.sendEvent(
                         NavigatorEvent.NavigateTo(
-                            destination = Chat.ChatRoom(uid = conversation.otherUserId)
+                            destination = Chat.ChatRoom(context)
                         )
                     )
                 }
@@ -172,9 +177,13 @@ class HomeViewModel @AssistedInject constructor(
                 }
 
                 is HomeAction.OnAvatarClick -> {
+                    val context = ConversationContext(
+                        owner = currentUserId,
+                        otherUser = action.account.id
+                    )
                     navigator.sendEvent(
                         NavigatorEvent.NavigateTo(
-                            destination = Chat.ChatRoom(uid = action.account.id)
+                            destination = Chat.ChatRoom(context)
                         )
                     )
                 }
@@ -200,9 +209,13 @@ class HomeViewModel @AssistedInject constructor(
                 }
 
                 is HomeAction.OnSearchResultClick -> {
+                    val context = ConversationContext(
+                        owner = currentUserId,
+                        otherUser = action.historyResult.uid
+                    )
                     navigator.sendEvent(
                         NavigatorEvent.NavigateTo(
-                            destination = Chat.ChatRoom(uid = action.historyResult.uid)
+                            destination = Chat.ChatRoom(context)
                         )
                     )
                 }

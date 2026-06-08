@@ -67,7 +67,7 @@ fun EntryProviderScope<NavKey>.chatGraph(
 ) {
     entry<HomeDestination.ConversationList> { screen ->
         val networkStatus = LocalNetworkStatus.current
-        val viewModel: HomeViewModel = hiltViewModel(
+        hiltViewModel(
             creationCallback = { factory: HomeViewModel.Factory ->
                 factory.create(
                     currentUserId = screen.currentUserId
@@ -76,7 +76,6 @@ fun EntryProviderScope<NavKey>.chatGraph(
         )
 
         ConversationRoute(
-            viewModel = viewModel,
             networkStatus = networkStatus
         )
     }

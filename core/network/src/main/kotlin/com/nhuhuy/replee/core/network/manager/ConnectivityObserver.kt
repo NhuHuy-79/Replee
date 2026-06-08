@@ -3,6 +3,7 @@ package com.nhuhuy.replee.core.network.manager
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
+import androidx.compose.runtime.Stable
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import javax.inject.Inject
 
+@Stable
 sealed class NetworkStatus {
     data object Online : NetworkStatus()
     data object Offline : NetworkStatus()

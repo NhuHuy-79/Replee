@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nhuhuy.replee.core.network.manager.NetworkStatus
 import com.nhuhuy.replee.core.presentation.ObserveEffect
@@ -21,9 +22,9 @@ import com.nhuhuy.replee.feature_home.presentation.state.HomeEvent
 
 @Composable
 fun ConversationRoute(
-    viewModel: HomeViewModel,
     networkStatus: NetworkStatus,
 ) {
+    val viewModel: HomeViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
     val conversationListState by viewModel.conversationState.collectAsStateWithLifecycle()

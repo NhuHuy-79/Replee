@@ -5,7 +5,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.navigation3.runtime.EntryProviderScope
-import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import com.nhuhuy.replee.core.presentation.navigator.Authentication
@@ -51,12 +50,10 @@ private val AUTH_METADATA_TRANSITION = NavDisplay.transitionSpec {
     )
 }
 
-fun EntryProviderScope<NavKey>.authGraph(
-    backstack: NavBackStack<NavKey>,
-) {
+fun EntryProviderScope<NavKey>.authGraph() {
     entry<Authentication.Login>(
         metadata = AUTH_METADATA_TRANSITION
-    ) { _ ->
+    ) {
         LoginRoute()
     }
 

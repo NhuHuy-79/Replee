@@ -31,7 +31,6 @@ data class RecoveryPasswordState(
 
 sealed interface RecoverPasswordAction : UiAction {
     data class OnEmailChange(val email: String) : RecoverPasswordAction
-
     data object OnSubmit : RecoverPasswordAction
     data object OnBack : RecoverPasswordAction
 }
