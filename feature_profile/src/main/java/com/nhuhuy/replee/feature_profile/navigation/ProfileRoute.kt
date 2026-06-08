@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nhuhuy.replee.core.common.utils.showShortToast
 import com.nhuhuy.replee.core.presentation.ObserveEffect
@@ -28,10 +29,8 @@ import com.nhuhuy.replee.feature_profile.presentation.profile.state.ProfileEvent
 import timber.log.Timber
 
 @Composable
-fun ProfileRoute(
-    viewModel: ProfileViewModel,
-    onNavigateToAbout: () -> Unit,
-) = BoxContainer {
+fun ProfileRoute() = BoxContainer {
+    val viewModel: ProfileViewModel = hiltViewModel()
     val context: Context = LocalContext.current
     val profileActionResult by viewModel.profileActionResult.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -48,7 +47,7 @@ fun ProfileRoute(
 
     ObserveEffect(viewModel.event) { event ->
         when (event) {
-            ProfileEvent.GoToAbout -> onNavigateToAbout()
+            ProfileEvent.GoToAbout -> {}
             is ProfileEvent.UpdatePassword.Failure -> {
                 // Handle failure if needed, e.g., show a snackbar or toast
             }
