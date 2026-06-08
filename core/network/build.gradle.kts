@@ -2,7 +2,7 @@
 plugins {
     id("replee.android.library")
     id("replee.android.hilt")
-    id ("org.jetbrains.kotlin.plugin.serialization") version "1.9.23"
+    alias(libs.plugins.jetbrains.kotlin.serialization)
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
 }
 

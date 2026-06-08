@@ -123,10 +123,9 @@ fun MainGraph(
         entryProvider = entryProvider {
             authGraph()
             chatGraph(
-                backstack = backStack,
                 scopeHolder = scopeHolder
             )
-            profileGraph(backStack)
+            profileGraph()
         }
     )
 }

@@ -1,5 +1,6 @@
 package com.nhuhuy.replee.core.presentation.navigator
 
+import androidx.compose.runtime.Stable
 import androidx.navigation3.runtime.NavKey
 import com.nhuhuy.replee.core.common.utils.ChatIdGenerator
 import kotlinx.serialization.Serializable
@@ -44,6 +45,7 @@ sealed interface Authentication : Destination {
 @Serializable
 data object Profile : Destination
 
+@Stable
 @Serializable
 data class ConversationContext(
     val owner: String,

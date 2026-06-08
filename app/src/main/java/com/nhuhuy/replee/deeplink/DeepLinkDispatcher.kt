@@ -2,7 +2,8 @@ package com.nhuhuy.replee.deeplink
 
 import androidx.navigation3.runtime.NavKey
 import com.nhuhuy.replee.core.presentation.navigator.Authentication
-import com.nhuhuy.replee.navigation.HomeDestination
+import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.Home
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -48,13 +49,13 @@ class DeepLinkDispatcher(
         }
 
         return when (destination) {
-            is HomeDestination.Chat -> {
-                val hasHome = currentList.any { it is HomeDestination.ConversationList }
+            is Chat.ChatRoom -> {
+                val hasHome = currentList.any { it is Home }
                 if (hasHome) {
                     DeepLinkResult.Success(destination = destination)
                 } else {
                     val backstack = listOf(
-                        HomeDestination.ConversationList(currentUserId = destination.currentUserId),
+                        Home(uid = destination.conversationContext.owner),
                         destination
                     )
                     DeepLinkResult.NeedSyntheticBackStack(backstack = backstack)

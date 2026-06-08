@@ -7,6 +7,7 @@ import com.nhuhuy.replee.core.common.utils.InputValidator
 import com.nhuhuy.replee.core.design_system.component.ValidatableInput
 import com.nhuhuy.replee.core.domain.usecase.GetAccountByIdUseCase
 import com.nhuhuy.replee.core.model.settings.SeedColor
+import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
 import com.nhuhuy.replee.core.presentation.navigator.Home
 import com.nhuhuy.replee.core.presentation.navigator.Navigator
 import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
@@ -36,9 +37,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = OptionViewModel.Factory::class)
 class OptionViewModel @AssistedInject constructor(
-    @Assisted("conversationId") private val conversationId: String,
-    @Assisted("currentUserId") private val currentUserId: String,
-    @Assisted("otherUserId") private val otherUserId: String,
+    @Assisted private val conversationContext: ConversationContext,
     private val navigator: Navigator,
     private val getAccountByIdUseCase: GetAccountByIdUseCase,
     private val loadConversationInformationUseCase: LoadConversationInformationUseCase,
@@ -51,7 +50,9 @@ class OptionViewModel @AssistedInject constructor(
     private val updateOtherNickNameUseCase: UpdateOtherNickNameUseCase,
     private val inputValidator: InputValidator,
 ) : BaseViewModel<OptionAction, OptionEvent, OptionState>() {
-
+    private val otherUserId = conversationContext.otherUser
+    private val currentUserId = conversationContext.owner
+    private val conversationId = conversationContext.conversationId
     val themeColor: StateFlow<SeedColor> = observeChatColorUseCase().stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), SeedColor.SAPPHIRE
     )
@@ -193,10 +194,6 @@ class OptionViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(
-            @Assisted("conversationId") conversationId: String,
-            @Assisted("currentUserId") currentUserId: String,
-            @Assisted("otherUserId") otherUserId: String,
-        ): OptionViewModel
+        fun create(conversationContext: ConversationContext): OptionViewModel
     }
 }

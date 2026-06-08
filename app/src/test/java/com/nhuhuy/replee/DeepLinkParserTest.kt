@@ -1,16 +1,23 @@
 package com.nhuhuy.replee
 
 import com.google.common.truth.Truth.assertThat
+import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
+import com.nhuhuy.replee.core.presentation.navigator.Home
 import com.nhuhuy.replee.deeplink.ChatDeepLinkMatcher
 import com.nhuhuy.replee.deeplink.DOMAIN_URI
 import com.nhuhuy.replee.deeplink.DeepLinkDispatcher
 import com.nhuhuy.replee.deeplink.DeepLinkResult
-import com.nhuhuy.replee.navigation.HomeDestination
 import org.junit.Before
 import org.junit.Test
 
 class DeepLinkParserTest {
     private lateinit var deepLinkDispatcher: DeepLinkDispatcher
+
+    private val fakeConversationContext = ConversationContext(
+        owner = "123",
+        otherUser = "456"
+    )
 
     @Before
     fun init() {
@@ -22,10 +29,7 @@ class DeepLinkParserTest {
         val chatUri = "${DOMAIN_URI}/chat/123/456"
         val actual = ChatDeepLinkMatcher.match(chatUri)
         assertThat(actual).isEqualTo(
-            HomeDestination.Chat(
-                currentUserId = "123",
-                otherUserId = "456"
-            )
+            Chat.ChatRoom(fakeConversationContext)
         )
     }
 
@@ -46,10 +50,10 @@ class DeepLinkParserTest {
         val actual = deepLinkDispatcher.dispatch(
             uri = chatUri,
             isLogged = true,
-            currentList = listOf(HomeDestination.ConversationList("123"))
+            currentList = listOf(Home("123"))
         )
         val expected = DeepLinkResult.Success(
-            destination = HomeDestination.Chat(currentUserId = "123", otherUserId = "456")
+            destination = Chat.ChatRoom(fakeConversationContext)
         )
         assertThat(actual).isEqualTo(expected)
     }
@@ -64,8 +68,8 @@ class DeepLinkParserTest {
         )
         val expected = DeepLinkResult.NeedSyntheticBackStack(
             backstack = listOf(
-                HomeDestination.ConversationList(currentUserId = "123"),
-                HomeDestination.Chat(currentUserId = "123", otherUserId = "456")
+                Home("123"),
+                Chat.ChatRoom(fakeConversationContext)
             )
         )
         assertThat(actual).isEqualTo(expected)

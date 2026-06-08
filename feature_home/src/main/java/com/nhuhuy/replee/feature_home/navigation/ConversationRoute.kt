@@ -22,9 +22,14 @@ import com.nhuhuy.replee.feature_home.presentation.state.HomeEvent
 
 @Composable
 fun ConversationRoute(
+    uid: String,
     networkStatus: NetworkStatus,
 ) {
-    val viewModel: HomeViewModel = hiltViewModel()
+    val viewModel: HomeViewModel = hiltViewModel(
+        creationCallback = { factory: HomeViewModel.Factory ->
+            factory.create(currentUserId = uid)
+        }
+    )
     val state by viewModel.state.collectAsStateWithLifecycle()
     val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
     val conversationListState by viewModel.conversationState.collectAsStateWithLifecycle()

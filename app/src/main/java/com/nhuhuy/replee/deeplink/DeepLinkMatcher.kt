@@ -1,7 +1,8 @@
 package com.nhuhuy.replee.deeplink
 
 import androidx.navigation3.runtime.NavKey
-import com.nhuhuy.replee.navigation.HomeDestination
+import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
 
 const val DOMAIN_URI: String = "https://replee.app"
 val escapedDomain = Regex.escape(DOMAIN_URI)
@@ -18,9 +19,11 @@ object ChatDeepLinkMatcher : DeepLinkMatcher {
         return chatDeepLinkRegex.find(uri)?.let { result ->
             val currentUserId = result.groupValues[1]
             val otherUserId = result.groupValues[2]
-            HomeDestination.Chat(
-                currentUserId = currentUserId,
-                otherUserId = otherUserId
+            Chat.ChatRoom(
+                conversationContext = ConversationContext(
+                    owner = currentUserId,
+                    otherUser = otherUserId
+                )
             )
         }
     }

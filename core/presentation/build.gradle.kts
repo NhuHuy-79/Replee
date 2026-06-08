@@ -2,6 +2,7 @@ plugins {
     id("replee.android.library")
     id("replee.android.hilt")
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.jetbrains.kotlin.serialization)
 }
 
 android {

@@ -8,6 +8,7 @@ import com.nhuhuy.replee.core.common.base.reduce
 import com.nhuhuy.replee.core.domain.usecase.GetAccountByIdUseCase
 import com.nhuhuy.replee.core.domain.usecase.GetCurrentAccountUseCase
 import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
 import com.nhuhuy.replee.core.presentation.navigator.Navigator
 import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.feature_chat.domain.usecase.message.ObserveMessagesWithQueryUseCase
@@ -32,19 +33,20 @@ import kotlinx.coroutines.supervisorScope
 @OptIn(FlowPreview::class)
 @HiltViewModel(assistedFactory = SearchViewModel.Factory::class)
 class SearchViewModel @AssistedInject constructor(
-    @Assisted("conversationId") private val conversationId: String,
-    @Assisted("currentUserId") private val currentUserId: String,
-    @Assisted("otherUserId") private val otherUserId: String,
+    @Assisted private val conversationContext: ConversationContext,
     private val navigator: Navigator,
     private val observeMessagesWithQueryUseCase: ObserveMessagesWithQueryUseCase,
     private val getAccountByIdUseCase: GetAccountByIdUseCase,
     private val getCurrentAccountUseCase: GetCurrentAccountUseCase,
 ) : BaseViewModel<SearchAction, SearchEvent, SearchState>() {
+    private val currentUserId = conversationContext.owner
+    private val otherUserId = conversationContext.otherUser
+    private val conversationId = conversationContext.conversationId
+
     private val _state = MutableStateFlow(SearchState())
     override val state: StateFlow<SearchState>
         get() = _state.asStateFlow()
     private val stateValue get() = state.value
-
     private val _searchTrigger = MutableStateFlow("")
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -100,9 +102,8 @@ class SearchViewModel @AssistedInject constructor(
                     navigator.sendEvent(
                         NavigatorEvent.NavigateTo(
                             destination = Chat.ChatRoom(
-                                uid = otherUserId,
-                                anchorMessageId = action.message.messageId,
-                                anchorSendAt = action.message.sentAt
+                                conversationContext = conversationContext,
+                                anchorMessageId = action.message.messageId
                             )
                         )
                     )
@@ -119,10 +120,6 @@ class SearchViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(
-            @Assisted("conversationId") conversationId: String,
-            @Assisted("otherUserId") otherUserId: String,
-            @Assisted("currentUserId") currentUserId: String,
-        ): SearchViewModel
+        fun create(conversationContext: ConversationContext): SearchViewModel
     }
 }

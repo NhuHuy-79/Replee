@@ -8,6 +8,7 @@ import com.nhuhuy.replee.core.common.di.ScopeHolder
 import com.nhuhuy.replee.core.model.chat.LocalPathMessage
 import com.nhuhuy.replee.core.model.chat.Message
 import com.nhuhuy.replee.core.model.error_handling.onSuccess
+import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
 import com.nhuhuy.replee.feature_chat.domain.repository.PaginatorRepository
 import com.nhuhuy.replee.feature_chat.domain.usecase.message.AddReactionUseCase
 import com.nhuhuy.replee.feature_chat.domain.usecase.message.DeleteMessageUseCase
@@ -42,8 +43,8 @@ import timber.log.Timber
 @HiltViewModel(assistedFactory = MessageContentViewModel.Factory::class)
 class MessageContentViewModel @AssistedInject constructor(
     @param:ChatScopeId private val scopeId: String,
-    @Assisted("conversationId") private val conversationId: String,
-    @Assisted("anchorMessageId") private val anchorMessageId: String? = null,
+    @Assisted private val conversationContext: ConversationContext,
+    @Assisted private val anchorMessageId: String? = null,
     private val scopeHolder: ScopeHolder,
     private val paginatorRepository: PaginatorRepository,
     private val observeMessagesUseCase: ObserveMessagesUseCase,
@@ -59,6 +60,8 @@ class MessageContentViewModel @AssistedInject constructor(
     private val mediator by lazy {
         scopeHolder.getOrCreateMediator(scopeId = scopeId) { ChatMediator() }
     }
+
+    private val conversationId = conversationContext.conversationId
 
     private val _beforeTime = MutableStateFlow<Long?>(null)
     private val _afterTime = MutableStateFlow<Long?>(null)
@@ -277,8 +280,8 @@ class MessageContentViewModel @AssistedInject constructor(
     @AssistedFactory
     interface Factory {
         fun create(
-            @Assisted("conversationId") conversationId: String,
-            @Assisted("anchorMessageId") anchorMessageId: String? = null
+            conversationContext: ConversationContext,
+            anchorMessageId: String? = null
         ): MessageContentViewModel
     }
 

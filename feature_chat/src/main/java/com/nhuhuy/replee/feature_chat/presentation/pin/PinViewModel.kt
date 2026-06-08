@@ -7,6 +7,7 @@ import com.nhuhuy.replee.core.common.base.reduce
 import com.nhuhuy.replee.core.domain.usecase.GetAccountByIdUseCase
 import com.nhuhuy.replee.core.domain.usecase.GetCurrentAccountUseCase
 import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
 import com.nhuhuy.replee.core.presentation.navigator.Navigator
 import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.feature_chat.domain.usecase.message.ObservePinnedMessagesUseCase
@@ -23,15 +24,17 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = PinViewModel.Factory::class)
 class PinViewModel @AssistedInject constructor(
-    @Assisted("conversationId") private val conversationId: String,
-    @Assisted("otherUserId") private val otherUserId: String,
-    @Assisted("currentUserId") private val currentUserId: String,
+    @Assisted private val conversationContext: ConversationContext,
     private val navigator: Navigator,
     observePinnedMessagesUseCase: ObservePinnedMessagesUseCase,
     private val getCurrentAccountUseCase: GetCurrentAccountUseCase,
     private val getAccountByIdUseCase: GetAccountByIdUseCase,
     private val unPinMessageUseCase: UnPinMessageUseCase
 ) : BaseViewModel<PinAction, PinEvent, PinState>() {
+    private val conversationId = conversationContext.conversationId
+    private val currentUserId = conversationContext.owner
+    private val otherUserId = conversationContext.otherUser
+
     val pinnedMessages = observePinnedMessagesUseCase(
         conversationId = conversationId,
         currentUserId = currentUserId
@@ -70,7 +73,7 @@ class PinViewModel @AssistedInject constructor(
                     navigator.sendEvent(
                         NavigatorEvent.NavigateTo(
                             destination = Chat.ChatRoom(
-                                uid = otherUserId,
+                                conversationContext = conversationContext,
                                 anchorMessageId = action.message.messageId
                             )
                         )
@@ -82,10 +85,6 @@ class PinViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(
-            @Assisted("otherUserId") otherUserId: String,
-            @Assisted("conversationId") conversationId: String,
-            @Assisted("currentUserId") currentUserId: String
-        ): PinViewModel
+        fun create(context: ConversationContext): PinViewModel
     }
 }

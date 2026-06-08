@@ -4,6 +4,7 @@ import com.nhuhuy.replee.core.common.base.BaseViewModel
 import com.nhuhuy.replee.core.common.di.ChatScopeId
 import com.nhuhuy.replee.core.common.di.ScopeHolder
 import com.nhuhuy.replee.core.common.utils.ApplicationCoroutineScope
+import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
 import com.nhuhuy.replee.feature_chat.domain.usecase.message.MarkMessagesReadUseCase
 import com.nhuhuy.replee.feature_chat.domain.usecase.metadata.UpdateTypingUseCase
 import com.nhuhuy.replee.feature_chat.presentation.chat.viewmodel.ChatMediator
@@ -21,10 +22,9 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = ChatViewModel.Factory::class)
 class ChatViewModel @AssistedInject constructor(
+    @Assisted private val conversationContext: ConversationContext,
     @param:ChatScopeId private val scopeId: String,
-    @Assisted("otherUserId") private val otherUserId: String,
-    @Assisted("currentUserId") private val currentUserId: String,
-    @Assisted("messageId") private val anchorMessageId: String? = null,
+    @Assisted private val anchorMessageId: String? = null,
     @param:ApplicationCoroutineScope private val externalScope: CoroutineScope,
     private val scopeHolder: ScopeHolder,
     private val chatSessionManager: ChatSessionManager,
@@ -35,7 +35,8 @@ class ChatViewModel @AssistedInject constructor(
     private val mediator by lazy {
         scopeHolder.getOrCreateMediator(scopeId = scopeId) { ChatMediator() }
     }
-
+    private val currentUserId = conversationContext.owner
+    private val otherUserId = conversationContext.otherUser
     val mediatorState: StateFlow<ChatMediatorState> = mediator.state
 
     private val _state = MutableStateFlow(ChatState(currentUserId = currentUserId))
@@ -74,9 +75,8 @@ class ChatViewModel @AssistedInject constructor(
     @AssistedFactory
     interface Factory {
         fun create(
-            @Assisted("otherUserId") otherUserId: String,
-            @Assisted("currentUserId") currentUserId: String,
-            @Assisted("messageId") anchorMessageId: String? = null
+            conversationContext: ConversationContext,
+            anchorMessageId: String? = null
         ): ChatViewModel
     }
 }

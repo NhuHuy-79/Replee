@@ -6,9 +6,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nhuhuy.replee.core.presentation.ObserveEffect
 import com.nhuhuy.replee.core.presentation.component.BoxContainer
+import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
 import com.nhuhuy.replee.feature_chat.presentation.chat.ChatScreen
 import com.nhuhuy.replee.feature_chat.presentation.chat.component.dialog.FullImageDialog
 import com.nhuhuy.replee.feature_chat.presentation.chat.component.emote.FullScreenEmojiPickerDialog
@@ -23,18 +25,42 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun ChatRoute(
-    chatViewModel: ChatViewModel,
-    chatBackgroundViewModel: ChatBackgroundViewModel,
-    messageContentViewModel: MessageContentViewModel,
-    messageInputViewModel: MessageInputViewModel,
+    context: ConversationContext,
+    anchorMessageId: String? = null
 ) = BoxContainer {
+    val chatViewModel: ChatViewModel = hiltViewModel(
+        creationCallback = { factory: ChatViewModel.Factory ->
+            factory.create(
+                conversationContext = context,
+                anchorMessageId = anchorMessageId
+            )
+        }
+    )
+    val chatBackgroundViewModel: ChatBackgroundViewModel = hiltViewModel(
+        creationCallback = { factory: ChatBackgroundViewModel.Factory ->
+            factory.create(
+                conversationContext = context,
+                anchorMessageId = anchorMessageId
+            )
+        }
+    )
+    val messageContentViewModel: MessageContentViewModel = hiltViewModel(
+        creationCallback = { factory: MessageContentViewModel.Factory ->
+            factory.create(
+                conversationContext = context,
+                anchorMessageId = anchorMessageId
+            )
+        }
+    )
+    val messageInputViewModel: MessageInputViewModel = hiltViewModel()
+
     val backgroundState by chatBackgroundViewModel.state.collectAsStateWithLifecycle()
     val combineState by chatBackgroundViewModel.combineState.collectAsStateWithLifecycle()
     val contentState by messageContentViewModel.state.collectAsStateWithLifecycle()
     val messages by messageContentViewModel.messagesUiFlow.collectAsStateWithLifecycle()
     val inputState by messageInputViewModel.state.collectAsStateWithLifecycle()
     val mediatorState by chatViewModel.mediatorState.collectAsStateWithLifecycle()
-    
+
     val coroutineScope = rememberCoroutineScope()
     val localClipboard = LocalClipboard.current
 

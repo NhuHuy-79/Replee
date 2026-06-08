@@ -6,9 +6,9 @@ import com.nhuhuy.replee.core.common.base.BaseViewModel
 import com.nhuhuy.replee.core.common.base.reduce
 import com.nhuhuy.replee.core.common.di.ChatScopeId
 import com.nhuhuy.replee.core.common.di.ScopeHolder
-import com.nhuhuy.replee.core.common.utils.ChatIdGenerator
 import com.nhuhuy.replee.core.domain.usecase.GetAccountByIdUseCase
 import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
 import com.nhuhuy.replee.core.presentation.navigator.Navigator
 import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.core.sync.domain.usecase.message.SyncMessageUseCase
@@ -54,15 +54,9 @@ data class ChatBackgroundCombineState(
 @HiltViewModel(assistedFactory = ChatBackgroundViewModel.Factory::class)
 class ChatBackgroundViewModel @AssistedInject constructor(
     @param:ChatScopeId private val scopeId: String,
-    @Assisted("otherUserId") private val otherUserId: String,
-    @Assisted("currentUserId") private val currentUserId: String,
-    @Assisted("messageId") private val anchorMessageId: String? = null,
+    @Assisted private val anchorMessageId: String?,
+    @Assisted private val conversationContext: ConversationContext,
     private val navigator: Navigator,
-    syncMessageUseCase: SyncMessageUseCase,
-    notificationManager: NotificationManager,
-    observeOwnerIsBlockUseCase: ObserveOwnerIsBlockUseCase,
-    getReadTimeUseCase: GetReadTimeUseCase,
-    getTypingUseCase: GetTypingUseCase,
     private val scopeHolder: ScopeHolder,
     private val updateReadTimeUseCase: UpdateReadTimeUseCase,
     private val getAccountByIdUseCase: GetAccountByIdUseCase,
@@ -70,9 +64,18 @@ class ChatBackgroundViewModel @AssistedInject constructor(
     private val getConversationUseCase: GetConversationUseCase,
     private val getMessagePositionUseCase: GetMessagePositionUseCase,
     private val unblockUserUseCase: UnblockUserUseCase,
+    syncMessageUseCase: SyncMessageUseCase,
+    notificationManager: NotificationManager,
+    observeOwnerIsBlockUseCase: ObserveOwnerIsBlockUseCase,
+    getReadTimeUseCase: GetReadTimeUseCase,
+    getTypingUseCase: GetTypingUseCase,
 ) : BaseViewModel<ChatBackgroundAction, ChatBackgroundEvent, ChatBackgroundState>() {
     private val _state = MutableStateFlow(ChatBackgroundState())
     override val state = _state.asStateFlow()
+
+    private val currentUserId: String = conversationContext.owner
+    private val otherUserId: String = conversationContext.otherUser
+    private val conversationId: String = conversationContext.conversationId
 
     private var currentUserReadingTime = 0L
     private val mediator by lazy {
@@ -83,12 +86,12 @@ class ChatBackgroundViewModel @AssistedInject constructor(
         observeOwnerIsBlockUseCase(ownerId = currentUserId, otherUserId = otherUserId)
 
     private val otherLastReadingTime: Flow<Long> = getReadTimeUseCase(
-        conversationId = ChatIdGenerator.generate(currentUserId, otherUserId),
+        conversationId = conversationId,
         otherUserId = otherUserId
     )
 
     private val typingUserIds: Flow<List<String>> =
-        getTypingUseCase(conversationId = ChatIdGenerator.generate(currentUserId, otherUserId))
+        getTypingUseCase(conversationId = conversationId)
 
     val combineState: StateFlow<ChatBackgroundCombineState> = combine(
         ownerIsBlocked,
@@ -171,23 +174,23 @@ class ChatBackgroundViewModel @AssistedInject constructor(
             ChatBackgroundAction.OnMoreClick -> {
                 navigator.sendEvent(
                     NavigatorEvent.NavigateTo(
-                        destination = Chat.ChatSetting(uid = otherUserId)
+                        destination = Chat.ChatSetting(conversationContext)
                     )
                 )
             }
 
             ChatBackgroundAction.OnSearchClick -> {
                 navigator.sendEvent(
-                    NavigatorEvent.NavigateTo(
-                        destination = Chat.SearchMessage(uid = otherUserId)
+                    NavigatorEvent.ReplaceWithDestination(
+                        destination = Chat.SearchMessage(conversationContext)
                     )
                 )
             }
 
             ChatBackgroundAction.OnPinClick -> {
                 navigator.sendEvent(
-                    NavigatorEvent.NavigateTo(
-                        destination = Chat.PinMessage(uid = otherUserId)
+                    NavigatorEvent.ReplaceWithDestination(
+                        destination = Chat.PinMessage(conversationContext)
                     )
                 )
             }
@@ -222,9 +225,8 @@ class ChatBackgroundViewModel @AssistedInject constructor(
     @AssistedFactory
     interface Factory {
         fun create(
-            @Assisted("otherUserId") otherUserId: String,
-            @Assisted("currentUserId") currentUserId: String,
-            @Assisted("messageId") anchorMessageId: String? = null
+            conversationContext: ConversationContext,
+            anchorMessageId: String? = null,
         ): ChatBackgroundViewModel
     }
 }

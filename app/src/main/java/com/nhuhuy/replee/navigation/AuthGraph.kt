@@ -11,17 +11,6 @@ import com.nhuhuy.replee.core.presentation.navigator.Authentication
 import com.nhuhuy.replee.feature_auth.navigation.ForgotPasswordRoute
 import com.nhuhuy.replee.feature_auth.navigation.LoginRoute
 import com.nhuhuy.replee.feature_auth.navigation.SignUpRoute
-import kotlinx.serialization.Serializable
-
-@Serializable
-sealed interface AuthDestination : NavKey {
-    @Serializable
-    data object Login : AuthDestination
-    @Serializable
-    data object SignUp : AuthDestination
-    @Serializable
-    data object ForgotPassword : AuthDestination
-}
 
 private const val DURATION: Int = 350
 private val AUTH_METADATA_TRANSITION = NavDisplay.transitionSpec {
