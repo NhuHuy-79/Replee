@@ -57,46 +57,18 @@ fun EntryProviderScope<NavKey>.authGraph(
     entry<Authentication.Login>(
         metadata = AUTH_METADATA_TRANSITION
     ) { _ ->
-        LoginRoute(
-            onNavigateToForgotPassword = {
-                backstack.add(AuthDestination.ForgotPassword)
-            },
-            onNavigateToHome = { uid ->
-                backstack.clear()
-                backstack.add(
-                    HomeDestination.ConversationList(
-                        currentUserId = uid
-                    )
-                )
-            },
-            onNavigateToSignUp = {
-                backstack.add(AuthDestination.SignUp)
-            },
-        )
+        LoginRoute()
     }
 
     entry<Authentication.SignUp>(
         metadata = AUTH_METADATA_TRANSITION
     ) {
-        SignUpRoute(
-            onNavigateBack = backstack::removeLastOrNull,
-            onNavigateToHome = { uid ->
-                backstack.clear()
-                backstack.add(
-                    HomeDestination.ConversationList(
-                        currentUserId = uid
-                    )
-                )
-            }
-        )
-
+        SignUpRoute()
     }
 
     entry<Authentication.ForgotPassword>(
         metadata = AUTH_METADATA_TRANSITION
     ) {
-        ForgotPasswordRoute(
-            onNavigateBack = backstack::removeLastOrNull
-        )
+        ForgotPasswordRoute()
     }
 }

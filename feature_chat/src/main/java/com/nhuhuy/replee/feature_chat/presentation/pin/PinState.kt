@@ -22,11 +22,4 @@ sealed interface PinAction : UiAction {
 }
 
 @Stable
-sealed interface PinEvent : UiEvent {
-    data object NavigateBack : PinEvent
-    data class NavigateToConversation(
-        val otherUserId: String,
-        val currentUserId: String,
-        val messageId: String
-    ) : PinEvent
-}
+sealed interface PinEvent : UiEvent

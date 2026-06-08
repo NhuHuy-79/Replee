@@ -1,7 +1,7 @@
 package com.nhuhuy.replee.deeplink
 
 import androidx.navigation3.runtime.NavKey
-import com.nhuhuy.replee.navigation.AuthDestination
+import com.nhuhuy.replee.core.presentation.navigator.Authentication
 import com.nhuhuy.replee.navigation.HomeDestination
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.update
 import timber.log.Timber
 
 class DeepLinkDispatcher(
-    private val fallbackDestination: NavKey = AuthDestination.Login,
+    private val fallbackDestination: NavKey = Authentication.Login,
     private val matchers: List<DeepLinkMatcher> = listOf(ChatDeepLinkMatcher)
 ) {
     private val _uriData = MutableStateFlow<String?>(null)

@@ -11,6 +11,10 @@ import com.nhuhuy.replee.core.model.chat.Conversation
 import com.nhuhuy.replee.core.model.chat.SearchHistoryResult
 import com.nhuhuy.replee.core.model.error_handling.onFailure
 import com.nhuhuy.replee.core.model.error_handling.onSuccess
+import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.Navigator
+import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
+import com.nhuhuy.replee.core.presentation.navigator.Profile
 import com.nhuhuy.replee.core.sync.domain.usecase.conversation.SyncConversationUsersUseCase
 import com.nhuhuy.replee.core.sync.domain.usecase.conversation.SyncConversationsUseCase
 import com.nhuhuy.replee.feature_home.domain.usecase.account.SetUserOnlineUseCase
@@ -38,6 +42,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel(assistedFactory = HomeViewModel.Factory::class)
 class HomeViewModel @AssistedInject constructor(
     @Assisted private val currentUserId: String,
+    private val navigator: Navigator,
     private val setUserOnlineUseCase: SetUserOnlineUseCase,
     private val getSearchHistoryUseCase: GetSearchHistoryUseCase,
     private val observeLocalConversationListUseCase: ObserveLocalConversationListUseCase,
@@ -102,10 +107,9 @@ class HomeViewModel @AssistedInject constructor(
 
                 is HomeAction.OnHomeClick -> {
                     val conversation = action.conversation
-                    onEvent(
-                        com.nhuhuy.replee.feature_home.presentation.state.HomeEvent.NavigateToChatRoom(
-                            currentUserId = currentUserId,
-                            otherUserId = conversation.otherUserId
+                    navigator.sendEvent(
+                        NavigatorEvent.NavigateTo(
+                            destination = Chat.ChatRoom(uid = conversation.otherUserId)
                         )
                     )
                 }
@@ -168,16 +172,19 @@ class HomeViewModel @AssistedInject constructor(
                 }
 
                 is HomeAction.OnAvatarClick -> {
-                    onEvent(
-                        com.nhuhuy.replee.feature_home.presentation.state.HomeEvent.NavigateToChatRoom(
-                            currentUserId = currentUserId,
-                            otherUserId = action.account.id
+                    navigator.sendEvent(
+                        NavigatorEvent.NavigateTo(
+                            destination = Chat.ChatRoom(uid = action.account.id)
                         )
                     )
                 }
 
                 HomeAction.OnOwnerClick -> {
-                    onEvent(com.nhuhuy.replee.feature_home.presentation.state.HomeEvent.GoToProfile)
+                    navigator.sendEvent(
+                        NavigatorEvent.NavigateTo(
+                            destination = Profile
+                        )
+                    )
                 }
 
                 HomeAction.OnImagePress -> {
@@ -193,10 +200,9 @@ class HomeViewModel @AssistedInject constructor(
                 }
 
                 is HomeAction.OnSearchResultClick -> {
-                    onEvent(
-                        com.nhuhuy.replee.feature_home.presentation.state.HomeEvent.NavigateToChatRoom(
-                            currentUserId = currentUserId,
-                            otherUserId = action.historyResult.uid
+                    navigator.sendEvent(
+                        NavigatorEvent.NavigateTo(
+                            destination = Chat.ChatRoom(uid = action.historyResult.uid)
                         )
                     )
                 }

@@ -20,9 +20,7 @@ import com.nhuhuy.replee.feature_auth.presentation.recover_password.RecoverPassw
 import com.nhuhuy.replee.feature_auth.utils.toUiText
 
 @Composable
-fun ForgotPasswordRoute(
-    onNavigateBack: () -> Unit,
-) = BoxContainer {
+fun ForgotPasswordRoute() = BoxContainer {
     val viewModel: ForgotPasswordViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackBarHostState = remember { SnackbarHostState() }
@@ -36,7 +34,6 @@ fun ForgotPasswordRoute(
                 )
             }
 
-            RecoverPasswordEvent.NavigateBack -> onNavigateBack()
             RecoverPasswordEvent.SendEmailSuccessfully -> {
                 snackBarHostState.showSnackbar(
                     message = resource.getString(R.string.recover_screen_success_snack_bar),

@@ -19,10 +19,10 @@ import com.nhuhuy.replee.core.common.di.ScopeHolder
 import com.nhuhuy.replee.core.design_system.theme.DynamicRepleeTheme
 import com.nhuhuy.replee.core.model.settings.ThemeMode
 import com.nhuhuy.replee.core.network.manager.NetworkStatus
+import com.nhuhuy.replee.core.presentation.navigator.Authentication
 import com.nhuhuy.replee.core.presentation.navigator.Navigator
 import com.nhuhuy.replee.deeplink.DeepLinkDispatcher
 import com.nhuhuy.replee.feature_chat.utils.toPrimaryColor
-import com.nhuhuy.replee.navigation.AuthDestination
 import com.nhuhuy.replee.navigation.HomeDestination
 import com.nhuhuy.replee.navigation.MainGraph
 import dagger.hilt.android.AndroidEntryPoint
@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
             val state: MainState by viewModel.state.collectAsStateWithLifecycle()
             val network by viewModel.network.collectAsStateWithLifecycle()
             val startDestination = state.currentUserId?.let { HomeDestination.ConversationList(it) }
-                ?: AuthDestination.Login
+                ?: Authentication.Login
             val appTheme: Boolean = when (state.themeMode) {
                 ThemeMode.DEFAULT -> isSystemInDarkTheme()
                 ThemeMode.DARK -> true

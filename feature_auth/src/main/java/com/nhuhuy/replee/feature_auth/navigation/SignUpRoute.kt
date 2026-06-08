@@ -15,10 +15,7 @@ import com.nhuhuy.replee.feature_auth.presentation.sign_up.SignUpViewModel
 import com.nhuhuy.replee.feature_auth.utils.toUiText
 
 @Composable
-fun SignUpRoute(
-    onNavigateBack: () -> Unit,
-    onNavigateToHome: (userId: String) -> Unit,
-) {
+fun SignUpRoute() {
     val viewModel: SignUpViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackBarHostState = remember { SnackbarHostState() }
@@ -31,9 +28,6 @@ fun SignUpRoute(
                     duration = SnackbarDuration.Short
                 )
             }
-
-            SignUpEvent.NavigateBack -> onNavigateBack()
-            is SignUpEvent.NavigateToHome -> onNavigateToHome(event.uid)
         }
     }
 

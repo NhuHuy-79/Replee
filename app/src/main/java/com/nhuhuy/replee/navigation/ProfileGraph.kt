@@ -24,11 +24,6 @@ fun EntryProviderScope<NavKey>.profileGraph(
 
         ProfileRoute(
             viewModel = viewModel,
-            onNavigateBack = backstack::removeLastOrNull,
-            onNavigateToSignIn = {
-                backstack.clear()
-                backstack.add(AuthDestination.Login)
-            },
             onNavigateToAbout = {
                 // Handle navigation to about
             }

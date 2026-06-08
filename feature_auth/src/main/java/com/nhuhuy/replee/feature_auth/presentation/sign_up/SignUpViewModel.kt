@@ -2,8 +2,6 @@ package com.nhuhuy.replee.feature_auth.presentation.sign_up
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import com.nhuhuy.replee.core.model.error_handling.onFailure
-import com.nhuhuy.replee.core.model.error_handling.onSuccess
 import com.nhuhuy.replee.core.common.base.BaseViewModel
 import com.nhuhuy.replee.core.common.base.UiAction
 import com.nhuhuy.replee.core.common.base.UiState
@@ -12,6 +10,11 @@ import com.nhuhuy.replee.core.common.base.reduce
 import com.nhuhuy.replee.core.common.utils.InputValidator
 import com.nhuhuy.replee.core.data.mapper.toRemoteFailure
 import com.nhuhuy.replee.core.design_system.component.ValidatableInput
+import com.nhuhuy.replee.core.model.error_handling.onFailure
+import com.nhuhuy.replee.core.model.error_handling.onSuccess
+import com.nhuhuy.replee.core.presentation.navigator.Home
+import com.nhuhuy.replee.core.presentation.navigator.Navigator
+import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.feature_auth.domain.usecase.SignUpWithEmailUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +49,7 @@ sealed interface SignUpAction : UiAction {
 
 @HiltViewModel
 class SignUpViewModel @Inject constructor(
+    private val navigator: Navigator,
     private val inputValidator: InputValidator,
     private val signUpWithEmailUseCase: SignUpWithEmailUseCase
 ) : BaseViewModel<SignUpAction, SignUpEvent, SignUpState>() {
@@ -57,7 +61,7 @@ class SignUpViewModel @Inject constructor(
         viewModelScope.launch {
             when (action) {
                 SignUpAction.NavigateBack -> {
-                    onEvent(SignUpEvent.NavigateBack)
+                    navigator.sendEvent(NavigatorEvent.NavigateBack)
                 }
 
                 is SignUpAction.OnConfirmPasswordChange -> {
@@ -118,7 +122,12 @@ class SignUpViewModel @Inject constructor(
                     )
                         .onSuccess { account ->
                             _state.reduce { copy(showLoading = false) }
-                            onEvent(SignUpEvent.NavigateToHome(account.id))
+                            navigator.sendEvent(
+                                NavigatorEvent.NavigateTo(
+                                    destination = Home(account.id),
+                                    clearBackStack = true
+                                )
+                            )
                         }
                         .onFailure { throwable ->
                             _state.reduce { copy(showLoading = false) }

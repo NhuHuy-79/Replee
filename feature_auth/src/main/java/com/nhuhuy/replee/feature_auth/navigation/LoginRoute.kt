@@ -20,11 +20,7 @@ import com.nhuhuy.replee.feature_auth.presentation.login.LoginViewModel
 import com.nhuhuy.replee.feature_auth.utils.toUiText
 
 @Composable
-fun LoginRoute(
-    onNavigateToForgotPassword: () -> Unit,
-    onNavigateToHome: (userId: String) -> Unit,
-    onNavigateToSignUp: () -> Unit,
-) = BoxContainer {
+fun LoginRoute() = BoxContainer {
     val viewModel: LoginViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackBarHostState = remember { SnackbarHostState() }
@@ -37,12 +33,6 @@ fun LoginRoute(
                     duration = SnackbarDuration.Short
                 )
             }
-
-            is LoginEvent.NavigateToHome -> onNavigateToHome(event.uid)
-
-            LoginEvent.NavigateToRecover -> onNavigateToForgotPassword()
-
-            LoginEvent.NavigateToSignUp -> onNavigateToSignUp()
 
             is LoginEvent.GoogleErrorSnackBar -> {
                 val stringRes = event.error.toStringRes()

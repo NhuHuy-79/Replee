@@ -3,18 +3,21 @@ package com.nhuhuy.replee.feature_profile.presentation
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
-import com.nhuhuy.replee.core.model.account.Account
-import com.nhuhuy.replee.core.model.error_handling.onFailure
-import com.nhuhuy.replee.core.model.error_handling.onSuccess
-import com.nhuhuy.replee.core.domain.usecase.GetCurrentAccountUseCase
 import com.nhuhuy.replee.core.common.base.BaseViewModel
 import com.nhuhuy.replee.core.common.base.ScreenState
 import com.nhuhuy.replee.core.common.base.reduce
 import com.nhuhuy.replee.core.common.utils.InputValidator
-import com.nhuhuy.replee.core.database.data_store.AppDataStore
 import com.nhuhuy.replee.core.data.mapper.toRemoteFailure
 import com.nhuhuy.replee.core.data.mapper.toScreenState
+import com.nhuhuy.replee.core.database.data_store.AppDataStore
 import com.nhuhuy.replee.core.design_system.component.ValidatableInput
+import com.nhuhuy.replee.core.domain.usecase.GetCurrentAccountUseCase
+import com.nhuhuy.replee.core.model.account.Account
+import com.nhuhuy.replee.core.model.error_handling.onFailure
+import com.nhuhuy.replee.core.model.error_handling.onSuccess
+import com.nhuhuy.replee.core.presentation.navigator.Authentication
+import com.nhuhuy.replee.core.presentation.navigator.Navigator
+import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.feature_profile.domain.usecase.LogOutUseCase
 import com.nhuhuy.replee.feature_profile.domain.usecase.ObserveUploadAvatarUseCase
 import com.nhuhuy.replee.feature_profile.domain.usecase.UpdatePasswordUseCase
@@ -26,7 +29,6 @@ import com.nhuhuy.replee.feature_profile.presentation.profile.state.ProfileEvent
 import com.nhuhuy.replee.feature_profile.presentation.profile.state.ProfileEvent.UpdatePassword.Failure
 import com.nhuhuy.replee.feature_profile.presentation.profile.state.ProfileState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,9 +38,11 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
+    private val navigator: Navigator,
     private val inputValidator: InputValidator,
     private val updatePasswordUseCase: UpdatePasswordUseCase,
     private val logOutUseCase: LogOutUseCase,
@@ -125,7 +129,7 @@ class ProfileViewModel @Inject constructor(
                 }
 
                 ProfileAction.OnNavigateBack -> {
-                    onEvent(ProfileEvent.NavigateBack)
+                    navigator.sendEvent(NavigatorEvent.NavigateBack)
                 }
 
                 ProfileAction.OnDismiss -> {
@@ -134,7 +138,12 @@ class ProfileViewModel @Inject constructor(
                 }
                 ProfileAction.OnLogOut -> {
                     logOutUseCase()
-                    onEvent(ProfileEvent.GoToSignIn)
+                    navigator.sendEvent(
+                        NavigatorEvent.NavigateTo(
+                            destination = Authentication.Login,
+                            clearBackStack = true
+                        )
+                    )
                 }
 
                 ProfileAction.OnUpdatePassword.BottomSheet -> {

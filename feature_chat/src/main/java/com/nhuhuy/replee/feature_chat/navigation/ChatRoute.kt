@@ -13,7 +13,6 @@ import com.nhuhuy.replee.feature_chat.presentation.chat.ChatScreen
 import com.nhuhuy.replee.feature_chat.presentation.chat.component.dialog.FullImageDialog
 import com.nhuhuy.replee.feature_chat.presentation.chat.component.emote.FullScreenEmojiPickerDialog
 import com.nhuhuy.replee.feature_chat.presentation.chat.component.message.MessageSheet
-import com.nhuhuy.replee.feature_chat.presentation.chat.viewmodel.background.ChatBackgroundEvent
 import com.nhuhuy.replee.feature_chat.presentation.chat.viewmodel.background.ChatBackgroundViewModel
 import com.nhuhuy.replee.feature_chat.presentation.chat.viewmodel.content.MessageContentAction
 import com.nhuhuy.replee.feature_chat.presentation.chat.viewmodel.content.MessageContentViewModel
@@ -28,14 +27,6 @@ fun ChatRoute(
     chatBackgroundViewModel: ChatBackgroundViewModel,
     messageContentViewModel: MessageContentViewModel,
     messageInputViewModel: MessageInputViewModel,
-    onNavigateBack: () -> Unit,
-    onNavigateToSearch: (conversationId: String, otherUserId: String, currentUserId: String) -> Unit,
-    onNavigateToPin: (conversationId: String, otherUserId: String, currentUserId: String) -> Unit,
-    onNavigateToInformation: (
-        currentUserId: String,
-        conversationId: String,
-        otherUserId: String,
-    ) -> Unit
 ) = BoxContainer {
     val backgroundState by chatBackgroundViewModel.state.collectAsStateWithLifecycle()
     val combineState by chatBackgroundViewModel.combineState.collectAsStateWithLifecycle()
@@ -47,27 +38,8 @@ fun ChatRoute(
     val coroutineScope = rememberCoroutineScope()
     val localClipboard = LocalClipboard.current
 
-    ObserveEffect(chatBackgroundViewModel.event) { event ->
-        when (event) {
-            ChatBackgroundEvent.NavigateBack -> onNavigateBack()
-            is ChatBackgroundEvent.NavigateToSearch -> onNavigateToSearch(
-                event.conversationId,
-                event.otherUserId,
-                event.currentUserId
-            )
+    ObserveEffect(chatBackgroundViewModel.event) { _ ->
 
-            is ChatBackgroundEvent.NavigateToPin -> onNavigateToPin(
-                event.conversationId,
-                event.otherUserId,
-                event.currentUserId
-            )
-
-            is ChatBackgroundEvent.NavigateToInformation -> onNavigateToInformation(
-                event.currentUserId,
-                event.conversationId,
-                event.otherUserId,
-            )
-        }
     }
 
     ChatScreen(

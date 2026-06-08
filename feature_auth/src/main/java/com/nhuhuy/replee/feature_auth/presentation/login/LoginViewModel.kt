@@ -11,7 +11,10 @@ import com.nhuhuy.replee.core.data.mapper.toRemoteFailure
 import com.nhuhuy.replee.core.design_system.component.ValidatableInput
 import com.nhuhuy.replee.core.model.error_handling.onFailure
 import com.nhuhuy.replee.core.model.error_handling.onSuccess
+import com.nhuhuy.replee.core.presentation.navigator.Authentication
+import com.nhuhuy.replee.core.presentation.navigator.Home
 import com.nhuhuy.replee.core.presentation.navigator.Navigator
+import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.feature_auth.data.model.GoogleCredentialResult
 import com.nhuhuy.replee.feature_auth.domain.usecase.LoginWithEmailUseCase
 import com.nhuhuy.replee.feature_auth.domain.usecase.SignInWithGoogleUseCase
@@ -88,7 +91,12 @@ class LoginViewModel @Inject constructor(
                         .onSuccess { uid ->
                             Timber.d("Uid: $uid")
                             _state.reduce { copy(showLoading = false) }
-                            onEvent(LoginEvent.NavigateToHome(uid = uid))
+                            navigator.sendEvent(
+                                event = NavigatorEvent.NavigateTo(
+                                    destination = Home(uid = uid),
+                                    clearBackStack = true
+                                )
+                            )
                         }
                         .onFailure { throwable ->
                             _state.reduce { copy(showLoading = false) }
@@ -96,13 +104,13 @@ class LoginViewModel @Inject constructor(
                         }
                 }
 
-                LoginAction.NavigateToRecover -> {
-                    onEvent(LoginEvent.NavigateToRecover)
-                }
+                LoginAction.NavigateToRecover -> navigator.sendEvent(
+                    event = NavigatorEvent.NavigateTo(Authentication.ForgotPassword)
+                )
 
-                LoginAction.NavigateToSignUp -> {
-                    onEvent(LoginEvent.NavigateToSignUp)
-                }
+                LoginAction.NavigateToSignUp -> navigator.sendEvent(
+                    event = NavigatorEvent.NavigateTo(Authentication.SignUp)
+                )
 
                 is LoginAction.OnLoginWithGoogle -> {
                     when (val googleCredentialResult = action.result) {
@@ -111,7 +119,12 @@ class LoginViewModel @Inject constructor(
                             signInWithGoogleUseCase(googleCredentialResult.idToken)
                                 .onSuccess { account ->
                                     _state.reduce { copy(showLoading = false) }
-                                    onEvent(LoginEvent.NavigateToHome(uid = account.id))
+                                    navigator.sendEvent(
+                                        event = NavigatorEvent.NavigateTo(
+                                            destination = Home(uid = account.id),
+                                            clearBackStack = true
+                                        )
+                                    )
                                 }
                                 .onFailure { throwable ->
                                     Timber.e(throwable)

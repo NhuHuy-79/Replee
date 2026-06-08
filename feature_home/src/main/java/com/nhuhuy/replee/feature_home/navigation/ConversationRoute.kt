@@ -23,8 +23,6 @@ import com.nhuhuy.replee.feature_home.presentation.state.HomeEvent
 fun ConversationRoute(
     viewModel: HomeViewModel,
     networkStatus: NetworkStatus,
-    onNavigateToChatRoom: (currentUserId: String, otherUserId: String) -> Unit,
-    onNavigateToProfile: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val searchHistory by viewModel.searchHistory.collectAsStateWithLifecycle()
@@ -32,14 +30,6 @@ fun ConversationRoute(
 
     ObserveEffect(viewModel.event) { event ->
         when (event) {
-            is HomeEvent.NavigateToChatRoom -> {
-                onNavigateToChatRoom(event.currentUserId, event.otherUserId)
-            }
-
-            HomeEvent.GoToProfile -> {
-                onNavigateToProfile()
-            }
-
             is HomeEvent.Error -> {
                 // Handle error
             }

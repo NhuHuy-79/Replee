@@ -7,6 +7,9 @@ import com.nhuhuy.replee.core.common.base.BaseViewModel
 import com.nhuhuy.replee.core.common.base.reduce
 import com.nhuhuy.replee.core.domain.usecase.GetAccountByIdUseCase
 import com.nhuhuy.replee.core.domain.usecase.GetCurrentAccountUseCase
+import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.Navigator
+import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.feature_chat.domain.usecase.message.ObserveMessagesWithQueryUseCase
 import com.nhuhuy.replee.feature_chat.presentation.search.state.SearchAction
 import com.nhuhuy.replee.feature_chat.presentation.search.state.SearchEvent
@@ -31,7 +34,8 @@ import kotlinx.coroutines.supervisorScope
 class SearchViewModel @AssistedInject constructor(
     @Assisted("conversationId") private val conversationId: String,
     @Assisted("currentUserId") private val currentUserId: String,
-    @Assisted("otherUerId") private val otherUserId: String,
+    @Assisted("otherUserId") private val otherUserId: String,
+    private val navigator: Navigator,
     private val observeMessagesWithQueryUseCase: ObserveMessagesWithQueryUseCase,
     private val getAccountByIdUseCase: GetAccountByIdUseCase,
     private val getCurrentAccountUseCase: GetCurrentAccountUseCase,
@@ -89,18 +93,17 @@ class SearchViewModel @AssistedInject constructor(
                 }
 
                 SearchAction.OnNavigateBack -> {
-                    onEvent(SearchEvent.NavigateBack)
+                    navigator.sendEvent(NavigatorEvent.NavigateBack)
                 }
 
                 is SearchAction.OnMessagePress -> {
-                    val message = action.message
-                    val currentUserId =
-                        if (message.senderId == otherUserId) message.receiverId else message.senderId
-                    onEvent(
-                        SearchEvent.NavigateToMessage(
-                            currentUserId = currentUserId,
-                            anchorMessageId = action.message.messageId,
-                            anchorSendAt = action.message.sentAt
+                    navigator.sendEvent(
+                        NavigatorEvent.NavigateTo(
+                            destination = Chat.ChatRoom(
+                                uid = otherUserId,
+                                anchorMessageId = action.message.messageId,
+                                anchorSendAt = action.message.sentAt
+                            )
                         )
                     )
                 }
@@ -118,7 +121,7 @@ class SearchViewModel @AssistedInject constructor(
     interface Factory {
         fun create(
             @Assisted("conversationId") conversationId: String,
-            @Assisted("otherUerId") otherUserId: String,
+            @Assisted("otherUserId") otherUserId: String,
             @Assisted("currentUserId") currentUserId: String,
         ): SearchViewModel
     }

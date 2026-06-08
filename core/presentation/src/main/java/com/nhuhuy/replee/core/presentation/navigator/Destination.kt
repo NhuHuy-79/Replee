@@ -12,7 +12,11 @@ data class Home(val uid: String) : Destination
 @Serializable
 sealed interface Chat : Destination {
     @Serializable
-    data class ChatRoom(val uid: String) : Chat
+    data class ChatRoom(
+        val uid: String,
+        val anchorMessageId: String? = null,
+        val anchorSendAt: Long? = null,
+    ) : Chat
 
     @Serializable
     data class PinMessage(val uid: String) : Chat

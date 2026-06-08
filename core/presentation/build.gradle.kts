@@ -22,6 +22,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
 
     //Nav3
-    implementation(libs.androidx.navigation3.ui)
-    implementation(libs.androidx.navigation3.runtime)
+    api(libs.androidx.navigation3.ui)
+    api(libs.androidx.navigation3.runtime)
 }

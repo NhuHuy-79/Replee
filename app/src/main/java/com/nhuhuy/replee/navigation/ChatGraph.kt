@@ -77,18 +77,7 @@ fun EntryProviderScope<NavKey>.chatGraph(
 
         ConversationRoute(
             viewModel = viewModel,
-            networkStatus = networkStatus,
-            onNavigateToChatRoom = { currentUserId, otherUserId ->
-                backstack.add(
-                    HomeDestination.Chat(
-                        currentUserId = currentUserId,
-                        otherUserId = otherUserId
-                    )
-                )
-            },
-            onNavigateToProfile = {
-                backstack.add(ProfileDestination.Profile)
-            }
+            networkStatus = networkStatus
         )
     }
 
@@ -130,35 +119,7 @@ fun EntryProviderScope<NavKey>.chatGraph(
                         )
                     }
                 ),
-                messageInputViewModel = hiltViewModel(),
-                onNavigateBack = { backstack.removeLastOrNull() },
-                onNavigateToSearch = { conversationId, otherUserId, currentUserId ->
-                    backstack.add(
-                        Search(
-                            conversationId = conversationId,
-                            otherUserId = otherUserId,
-                            currentUserId = currentUserId,
-                        )
-                    )
-                },
-                onNavigateToPin = { conversationId, otherUserId, currentUserId ->
-                    backstack.add(
-                        Pin(
-                            conversationId = conversationId,
-                            otherUserId = otherUserId,
-                            currentUserId = currentUserId
-                        )
-                    )
-                },
-                onNavigateToInformation = { currentId, convId, otherId ->
-                    backstack.add(
-                        Information(
-                            otherUserId = otherId,
-                            conversationId = convId,
-                            currentUserId = currentId,
-                        )
-                    )
-                }
+                messageInputViewModel = hiltViewModel()
             )
         }
     }
@@ -175,13 +136,7 @@ fun EntryProviderScope<NavKey>.chatGraph(
         )
 
         OptionRoute(
-            viewModel = viewModel,
-            onNavigateBack = { backstack.removeLastOrNull() },
-            onNavigateToConversation = {
-                backstack.removeIf { navKey ->
-                    navKey is HomeDestination.Chat || navKey is Information
-                }
-            }
+            viewModel = viewModel
         )
     }
 
@@ -197,23 +152,7 @@ fun EntryProviderScope<NavKey>.chatGraph(
         )
 
         SearchRoute(
-            otherUserId = screen.otherUserId,
-            viewModel = searchViewModel,
-            onNavigateBack = {
-                backstack.removeLastOrNull()
-            },
-            onNavigateToChat = { currentUserId, otherUserId, anchorSendAt, anchorMessageId ->
-                backstack.removeIf { key -> key is HomeDestination.Chat }
-                backstack.add(
-                    HomeDestination.Chat(
-                        currentUserId = currentUserId,
-                        otherUserId = otherUserId,
-                        anchorSendAt = anchorSendAt,
-                        anchorMessageId = anchorMessageId
-                    )
-                )
-                backstack.removeIf { key -> key is Search }
-            }
+            viewModel = searchViewModel
         )
     }
 
@@ -229,19 +168,7 @@ fun EntryProviderScope<NavKey>.chatGraph(
         )
 
         PinRoute(
-            viewModel = viewModel,
-            onNavigateBack = { backstack.removeLastOrNull() },
-            onNavigateToConversation = { currentUserId, otherUserId, messageId ->
-                backstack.removeIf { key -> key is HomeDestination.Chat }
-                backstack.add(
-                    HomeDestination.Chat(
-                        currentUserId = currentUserId,
-                        otherUserId = otherUserId,
-                        anchorMessageId = messageId
-                    )
-                )
-                backstack.removeIf { key -> key is Pin }
-            }
+            viewModel = viewModel
         )
     }
 }

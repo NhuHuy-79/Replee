@@ -8,6 +8,9 @@ import com.nhuhuy.replee.core.common.di.ChatScopeId
 import com.nhuhuy.replee.core.common.di.ScopeHolder
 import com.nhuhuy.replee.core.common.utils.ChatIdGenerator
 import com.nhuhuy.replee.core.domain.usecase.GetAccountByIdUseCase
+import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.Navigator
+import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.core.sync.domain.usecase.message.SyncMessageUseCase
 import com.nhuhuy.replee.feature_chat.data.NotificationManager
 import com.nhuhuy.replee.feature_chat.domain.usecase.block.CheckBlockUseCase
@@ -54,6 +57,7 @@ class ChatBackgroundViewModel @AssistedInject constructor(
     @Assisted("otherUserId") private val otherUserId: String,
     @Assisted("currentUserId") private val currentUserId: String,
     @Assisted("messageId") private val anchorMessageId: String? = null,
+    private val navigator: Navigator,
     syncMessageUseCase: SyncMessageUseCase,
     notificationManager: NotificationManager,
     observeOwnerIsBlockUseCase: ObserveOwnerIsBlockUseCase,
@@ -163,33 +167,27 @@ class ChatBackgroundViewModel @AssistedInject constructor(
 
     override fun onAction(action: ChatBackgroundAction) {
         when (action) {
-            ChatBackgroundAction.OnBackClick -> onEvent(ChatBackgroundEvent.NavigateBack)
+            ChatBackgroundAction.OnBackClick -> navigator.sendEvent(NavigatorEvent.NavigateBack)
             ChatBackgroundAction.OnMoreClick -> {
-                onEvent(
-                    ChatBackgroundEvent.NavigateToInformation(
-                        currentUserId = currentUserId,
-                        conversationId = mediator.currentState.conversationId,
-                        otherUserId = otherUserId
+                navigator.sendEvent(
+                    NavigatorEvent.NavigateTo(
+                        destination = Chat.ChatSetting(uid = otherUserId)
                     )
                 )
             }
 
             ChatBackgroundAction.OnSearchClick -> {
-                onEvent(
-                    ChatBackgroundEvent.NavigateToSearch(
-                        conversationId = mediator.currentState.conversationId,
-                        otherUserId = otherUserId,
-                        currentUserId = currentUserId
+                navigator.sendEvent(
+                    NavigatorEvent.NavigateTo(
+                        destination = Chat.SearchMessage(uid = otherUserId)
                     )
                 )
             }
 
             ChatBackgroundAction.OnPinClick -> {
-                onEvent(
-                    ChatBackgroundEvent.NavigateToPin(
-                        conversationId = mediator.currentState.conversationId,
-                        otherUserId = otherUserId,
-                        currentUserId = currentUserId
+                navigator.sendEvent(
+                    NavigatorEvent.NavigateTo(
+                        destination = Chat.PinMessage(uid = otherUserId)
                     )
                 )
             }

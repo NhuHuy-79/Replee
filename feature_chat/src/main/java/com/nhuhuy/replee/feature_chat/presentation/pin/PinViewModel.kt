@@ -6,6 +6,9 @@ import com.nhuhuy.replee.core.common.base.BaseViewModel
 import com.nhuhuy.replee.core.common.base.reduce
 import com.nhuhuy.replee.core.domain.usecase.GetAccountByIdUseCase
 import com.nhuhuy.replee.core.domain.usecase.GetCurrentAccountUseCase
+import com.nhuhuy.replee.core.presentation.navigator.Chat
+import com.nhuhuy.replee.core.presentation.navigator.Navigator
+import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.feature_chat.domain.usecase.message.ObservePinnedMessagesUseCase
 import com.nhuhuy.replee.feature_chat.domain.usecase.message.UnPinMessageUseCase
 import dagger.assisted.Assisted
@@ -23,6 +26,7 @@ class PinViewModel @AssistedInject constructor(
     @Assisted("conversationId") private val conversationId: String,
     @Assisted("otherUserId") private val otherUserId: String,
     @Assisted("currentUserId") private val currentUserId: String,
+    private val navigator: Navigator,
     observePinnedMessagesUseCase: ObservePinnedMessagesUseCase,
     private val getCurrentAccountUseCase: GetCurrentAccountUseCase,
     private val getAccountByIdUseCase: GetAccountByIdUseCase,
@@ -55,7 +59,7 @@ class PinViewModel @AssistedInject constructor(
         viewModelScope.launch {
             when (action) {
                 PinAction.OnBackPress -> {
-                    onEvent(PinEvent.NavigateBack)
+                    navigator.sendEvent(NavigatorEvent.NavigateBack)
                 }
 
                 is PinAction.OnPinOff -> {
@@ -63,11 +67,12 @@ class PinViewModel @AssistedInject constructor(
                 }
 
                 is PinAction.OnMessageClick -> {
-                    onEvent(
-                        PinEvent.NavigateToConversation(
-                            currentUserId = state.value.currentUser.id,
-                            otherUserId = state.value.otherUser.id,
-                            messageId = action.message.messageId
+                    navigator.sendEvent(
+                        NavigatorEvent.NavigateTo(
+                            destination = Chat.ChatRoom(
+                                uid = otherUserId,
+                                anchorMessageId = action.message.messageId
+                            )
                         )
                     )
                 }

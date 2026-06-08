@@ -30,8 +30,6 @@ import timber.log.Timber
 @Composable
 fun ProfileRoute(
     viewModel: ProfileViewModel,
-    onNavigateBack: () -> Unit,
-    onNavigateToSignIn: () -> Unit,
     onNavigateToAbout: () -> Unit,
 ) = BoxContainer {
     val context: Context = LocalContext.current
@@ -58,10 +56,6 @@ fun ProfileRoute(
             ProfileEvent.UpdatePassword.Success -> {
                 context.showShortToast(R.string.update_password_success)
             }
-
-            ProfileEvent.GoToSignIn -> onNavigateToSignIn()
-
-            ProfileEvent.NavigateBack -> onNavigateBack()
 
             ProfileEvent.UpdateAvatar.Failure -> {
                 context.showShortToast(R.string.update_avatar_failed)

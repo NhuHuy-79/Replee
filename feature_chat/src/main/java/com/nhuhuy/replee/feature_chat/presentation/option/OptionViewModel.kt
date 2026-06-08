@@ -7,6 +7,9 @@ import com.nhuhuy.replee.core.common.utils.InputValidator
 import com.nhuhuy.replee.core.design_system.component.ValidatableInput
 import com.nhuhuy.replee.core.domain.usecase.GetAccountByIdUseCase
 import com.nhuhuy.replee.core.model.settings.SeedColor
+import com.nhuhuy.replee.core.presentation.navigator.Home
+import com.nhuhuy.replee.core.presentation.navigator.Navigator
+import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.feature_chat.domain.usecase.block.BlockUserUseCase
 import com.nhuhuy.replee.feature_chat.domain.usecase.option.DeleteConversationUseCase
 import com.nhuhuy.replee.feature_chat.domain.usecase.option.LoadConversationInformationUseCase
@@ -36,6 +39,7 @@ class OptionViewModel @AssistedInject constructor(
     @Assisted("conversationId") private val conversationId: String,
     @Assisted("currentUserId") private val currentUserId: String,
     @Assisted("otherUserId") private val otherUserId: String,
+    private val navigator: Navigator,
     private val getAccountByIdUseCase: GetAccountByIdUseCase,
     private val loadConversationInformationUseCase: LoadConversationInformationUseCase,
     private val observeChatColorUseCase: ObserveChatColorUseCase,
@@ -77,7 +81,7 @@ class OptionViewModel @AssistedInject constructor(
         viewModelScope.launch {
             when (action) {
                 OptionAction.OnBackPressed -> {
-                    onEvent(OptionEvent.NavigateBack)
+                    navigator.sendEvent(NavigatorEvent.NavigateBack)
                 }
 
                 is OptionAction.OnSecondaryOptionSelect -> {
@@ -88,7 +92,7 @@ class OptionViewModel @AssistedInject constructor(
 
                         SecondaryOption.BLOCK -> {
                             blockUserUseCase(otherUserId = otherUserId)
-                            onEvent(OptionEvent.NavigateBack)
+                            navigator.sendEvent(NavigatorEvent.NavigateBack)
                         }
 
                         SecondaryOption.SET_THEME -> {
@@ -124,7 +128,12 @@ class OptionViewModel @AssistedInject constructor(
                     _state.reduce {
                         copy(overlay = OptionOverlay.NONE)
                     }
-                    onEvent(OptionEvent.NavigateToConversation)
+                    navigator.sendEvent(
+                        NavigatorEvent.NavigateTo(
+                            destination = Home(uid = currentUserId),
+                            clearBackStack = true
+                        )
+                    )
                 }
 
                 OptionAction.OnConversationDelete -> {
