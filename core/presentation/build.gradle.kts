@@ -1,5 +1,6 @@
 plugins {
     id("replee.android.library")
+    id("replee.android.hilt")
     alias(libs.plugins.kotlin.compose)
 }
 
@@ -11,7 +12,6 @@ dependencies {
     api(project(":core:design_system"))
     implementation(project(":core:common"))
     implementation(project(":core:domain"))
-
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
@@ -20,4 +20,8 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.core.ktx)
+
+    //Nav3
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.navigation3.runtime)
 }

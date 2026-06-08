@@ -13,6 +13,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.nhuhuy.replee.core.common.di.ScopeHolder
 import com.nhuhuy.replee.core.presentation.ObserveEffect
+import com.nhuhuy.replee.core.presentation.navigator.Navigator
+import com.nhuhuy.replee.core.presentation.navigator.NavigatorEvent
 import com.nhuhuy.replee.deeplink.DeepLinkDispatcher
 import com.nhuhuy.replee.deeplink.DeepLinkResult
 import timber.log.Timber
@@ -24,7 +26,8 @@ fun MainGraph(
     isLogged: Boolean,
     startDestination: NavKey,
     deepLinkDispatcher: DeepLinkDispatcher,
-    scopeHolder: ScopeHolder
+    scopeHolder: ScopeHolder,
+    navigator: Navigator
 ) {
     val backStack = rememberNavBackStack(startDestination)
 
@@ -59,6 +62,24 @@ fun MainGraph(
             }
         }
         deepLinkDispatcher.release()
+    }
+
+    ObserveEffect(navigator.navigationEvent) { event ->
+        when (event) {
+            NavigatorEvent.NavigateBack -> backStack.removeLastOrNull()
+            is NavigatorEvent.NavigateTo -> {
+                backStack.add(event.destination)
+                backStack.removeIf { key ->
+                    event.clearBackStack && key != event.destination
+                }
+            }
+
+            is NavigatorEvent.ReplaceWithDestination -> {
+                backStack.removeLastOrNull()
+                backStack.add(event.destination)
+            }
+        }
+
     }
 
 

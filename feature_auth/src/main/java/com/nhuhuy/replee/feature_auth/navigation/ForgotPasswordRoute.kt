@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nhuhuy.replee.core.presentation.ObserveEffect
 import com.nhuhuy.replee.core.presentation.component.BoxContainer
@@ -20,9 +21,9 @@ import com.nhuhuy.replee.feature_auth.utils.toUiText
 
 @Composable
 fun ForgotPasswordRoute(
-    viewModel: ForgotPasswordViewModel,
     onNavigateBack: () -> Unit,
 ) = BoxContainer {
+    val viewModel: ForgotPasswordViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackBarHostState = remember { SnackbarHostState() }
     val resource = LocalResources.current

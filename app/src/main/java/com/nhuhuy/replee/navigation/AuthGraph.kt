@@ -4,11 +4,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
+import com.nhuhuy.replee.core.presentation.navigator.Authentication
 import com.nhuhuy.replee.feature_auth.navigation.ForgotPasswordRoute
 import com.nhuhuy.replee.feature_auth.navigation.LoginRoute
 import com.nhuhuy.replee.feature_auth.navigation.SignUpRoute
@@ -54,11 +54,10 @@ private val AUTH_METADATA_TRANSITION = NavDisplay.transitionSpec {
 fun EntryProviderScope<NavKey>.authGraph(
     backstack: NavBackStack<NavKey>,
 ) {
-    entry<AuthDestination.Login>(
+    entry<Authentication.Login>(
         metadata = AUTH_METADATA_TRANSITION
     ) { _ ->
         LoginRoute(
-            viewModel = hiltViewModel(),
             onNavigateToForgotPassword = {
                 backstack.add(AuthDestination.ForgotPassword)
             },
@@ -76,11 +75,10 @@ fun EntryProviderScope<NavKey>.authGraph(
         )
     }
 
-    entry<AuthDestination.SignUp>(
+    entry<Authentication.SignUp>(
         metadata = AUTH_METADATA_TRANSITION
     ) {
         SignUpRoute(
-            viewModel = hiltViewModel(),
             onNavigateBack = backstack::removeLastOrNull,
             onNavigateToHome = { uid ->
                 backstack.clear()
@@ -94,12 +92,11 @@ fun EntryProviderScope<NavKey>.authGraph(
 
     }
 
-    entry<AuthDestination.ForgotPassword>(
+    entry<Authentication.ForgotPassword>(
         metadata = AUTH_METADATA_TRANSITION
     ) {
         ForgotPasswordRoute(
-            onNavigateBack = backstack::removeLastOrNull,
-            viewModel = hiltViewModel()
+            onNavigateBack = backstack::removeLastOrNull
         )
     }
 }

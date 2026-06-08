@@ -19,6 +19,7 @@ import com.nhuhuy.replee.core.common.di.ScopeHolder
 import com.nhuhuy.replee.core.design_system.theme.DynamicRepleeTheme
 import com.nhuhuy.replee.core.model.settings.ThemeMode
 import com.nhuhuy.replee.core.network.manager.NetworkStatus
+import com.nhuhuy.replee.core.presentation.navigator.Navigator
 import com.nhuhuy.replee.deeplink.DeepLinkDispatcher
 import com.nhuhuy.replee.feature_chat.utils.toPrimaryColor
 import com.nhuhuy.replee.navigation.AuthDestination
@@ -42,6 +43,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var scopeHolder: ScopeHolder
+
+    @Inject
+    lateinit var navigator: Navigator
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
@@ -92,6 +96,7 @@ class MainActivity : ComponentActivity() {
                         scopeHolder = scopeHolder,
                         deepLinkDispatcher = deepLinkDispatcher,
                         startDestination = startDestination,
+                        navigator = navigator,
                         isLogged = state.currentUserId != null
                     )
                 }

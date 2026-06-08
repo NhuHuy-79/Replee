@@ -2,8 +2,6 @@ package com.nhuhuy.replee.feature_auth.presentation.login
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import com.nhuhuy.replee.core.model.error_handling.onFailure
-import com.nhuhuy.replee.core.model.error_handling.onSuccess
 import com.nhuhuy.replee.core.common.base.BaseViewModel
 import com.nhuhuy.replee.core.common.base.UiAction
 import com.nhuhuy.replee.core.common.base.UiState
@@ -11,6 +9,9 @@ import com.nhuhuy.replee.core.common.base.reduce
 import com.nhuhuy.replee.core.common.utils.InputValidator
 import com.nhuhuy.replee.core.data.mapper.toRemoteFailure
 import com.nhuhuy.replee.core.design_system.component.ValidatableInput
+import com.nhuhuy.replee.core.model.error_handling.onFailure
+import com.nhuhuy.replee.core.model.error_handling.onSuccess
+import com.nhuhuy.replee.core.presentation.navigator.Navigator
 import com.nhuhuy.replee.feature_auth.data.model.GoogleCredentialResult
 import com.nhuhuy.replee.feature_auth.domain.usecase.LoginWithEmailUseCase
 import com.nhuhuy.replee.feature_auth.domain.usecase.SignInWithGoogleUseCase
@@ -46,6 +47,7 @@ sealed interface LoginAction : UiAction {
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
+    private val navigator: Navigator,
     private val inputValidator: InputValidator,
     private val loginWithEmailUseCase: LoginWithEmailUseCase,
     private val signInWithGoogleUseCase: SignInWithGoogleUseCase,
@@ -103,8 +105,7 @@ class LoginViewModel @Inject constructor(
                 }
 
                 is LoginAction.OnLoginWithGoogle -> {
-                    val googleCredentialResult = action.result
-                    when (googleCredentialResult) {
+                    when (val googleCredentialResult = action.result) {
                         is GoogleCredentialResult.Success -> {
                             _state.reduce { copy(showLoading = true) }
                             signInWithGoogleUseCase(googleCredentialResult.idToken)
