@@ -9,7 +9,6 @@ import com.nhuhuy.replee.feature_profile.navigation.ProfileRoute
 @SuppressLint("ShowToast")
 fun EntryProviderScope<NavKey>.profileGraph() {
     entry<Profile> {
-        ProfileRoute(
-        )
+        ProfileRoute()
     }
 }

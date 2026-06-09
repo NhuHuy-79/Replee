@@ -19,9 +19,8 @@ sealed class NetworkStatus {
 
 
 class ConnectivityObserver @Inject constructor(
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context
 ) {
-
     fun observe(): Flow<NetworkStatus> = callbackFlow {
 
         val connectivityManager =

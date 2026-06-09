@@ -14,18 +14,18 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
-import com.nhuhuy.replee.core.common.base.ScreenState
-import com.nhuhuy.replee.core.model.chat.Conversation
-import com.nhuhuy.replee.core.model.chat.SearchHistoryResult
+import com.nhuhuy.replee.core.network.manager.NetworkStatus
 import com.nhuhuy.replee.core.presentation.ScreenStateHost
 import com.nhuhuy.replee.feature_home.R
 import com.nhuhuy.replee.feature_home.presentation.component.ConversationList
@@ -33,17 +33,28 @@ import com.nhuhuy.replee.feature_home.presentation.component.ConversationSearchB
 import com.nhuhuy.replee.feature_home.presentation.component.NotificationPermissionHandler
 import com.nhuhuy.replee.feature_home.presentation.component.RetryScreen
 import com.nhuhuy.replee.feature_home.presentation.state.HomeAction
+import com.nhuhuy.replee.feature_home.presentation.state.HomeCombineState
 import com.nhuhuy.replee.feature_home.presentation.state.HomeState
 
 @Composable
 fun HomeScreen(
-    conversationListState: ScreenState<List<Conversation>>,
     state: HomeState,
-    searchHistory: List<SearchHistoryResult>,
-    onAction: (HomeAction) -> Unit
+    combineState: HomeCombineState,
+    onAction: (HomeAction) -> Unit,
 ) {
     val snackBarHost = remember { SnackbarHostState() }
     val localResource = LocalResources.current
+
+    LaunchedEffect(combineState.networkStatus) {
+        if (combineState.networkStatus == NetworkStatus.Offline) {
+            snackBarHost.showSnackbar(
+                message = localResource.getString(R.string.network_failed),
+                duration = SnackbarDuration.Indefinite,
+                withDismissAction = true
+            )
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackBarHost) },
@@ -68,7 +79,6 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
 
         ) {
-
             NotificationPermissionHandler(
                 onDeny = {
                     snackBarHost.showSnackbar(
@@ -91,7 +101,7 @@ fun HomeScreen(
                     .padding(horizontal = 16.dp),
                 currentUser = state.currentUser,
                 state = state.searchState,
-                searchHistory = searchHistory,
+                searchHistory = combineState.searchHistoryResult,
                 expand = state.expandSearchBar,
                 input = state.searchQuery,
                 onSearch = {
@@ -115,7 +125,7 @@ fun HomeScreen(
             )
 
             ScreenStateHost(
-                state = conversationListState,
+                state = combineState.conversationListState,
                 success = { conversationList ->
                     ConversationList(
                         conversationList = conversationList,

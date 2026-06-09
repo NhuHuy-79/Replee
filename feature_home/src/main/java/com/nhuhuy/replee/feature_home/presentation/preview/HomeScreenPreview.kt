@@ -5,13 +5,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.Wallpapers.RED_DOMINATED_EXAMPLE
 import coil3.annotation.ExperimentalCoilApi
-import com.nhuhuy.replee.core.common.base.ScreenState
 import com.nhuhuy.replee.core.design_system.component.PreviewFrame
 import com.nhuhuy.replee.core.design_system.theme.RepleeTheme
 import com.nhuhuy.replee.core.model.account.Account
 import com.nhuhuy.replee.core.model.chat.Conversation
 import com.nhuhuy.replee.core.model.chat.MessageType
 import com.nhuhuy.replee.feature_home.presentation.HomeScreen
+import com.nhuhuy.replee.feature_home.presentation.state.HomeCombineState
 import com.nhuhuy.replee.feature_home.presentation.state.HomeState
 
 @OptIn(ExperimentalCoilApi::class)
@@ -30,10 +30,9 @@ fun HomeScreenPreview() {
             contentColor = MaterialTheme.colorScheme.onPrimary
         ) {
             HomeScreen(
-                conversationListState = ScreenState.Success(conversationList),
+                combineState = HomeCombineState(),
                 state = fakeHomeUiState,
-                searchHistory = emptyList(),
-                onAction = {}
+                onAction = {},
             )
         }
     }

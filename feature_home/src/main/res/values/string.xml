@@ -19,7 +19,7 @@
         Notifications are off. You can enable them in Settings to stay updated on new messages
     </string>
     <!--Network Status-->
-    <string name="network_failed">You are offline! Please check your connection!</string>
+    <string name="network_failed">You are offline!</string>
     <string name="notification_permission_allowed">
         Great! You\'ll now receive instant alerts for every new message.
     </string>

@@ -5,8 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nhuhuy.replee.core.model.settings.SeedColor
 import com.nhuhuy.replee.core.model.settings.ThemeMode
-import com.nhuhuy.replee.core.network.manager.ConnectivityObserver
-import com.nhuhuy.replee.core.network.manager.NetworkStatus
 import com.nhuhuy.replee.feature_chat.domain.usecase.option.ObserveChatColorUseCase
 import com.nhuhuy.replee.feature_chat.domain.usecase.option.ObserveThemeUseCase
 import com.nhuhuy.replee.usecase.CheckAuthenticatedUseCase
@@ -29,19 +27,11 @@ data class MainState(
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    connectionObserver: ConnectivityObserver,
     observeThemeUseCase: ObserveThemeUseCase,
     observeChatColorUseCase: ObserveChatColorUseCase,
     observeAuthenticationUseCase: ObserveAuthenticationUseCase,
     checkAuthenticatedUseCase: CheckAuthenticatedUseCase,
 ) : ViewModel() {
-
-    val network = connectionObserver.observe()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = NetworkStatus.Online
-        )
 
     val state = combine(
         observeThemeUseCase(),

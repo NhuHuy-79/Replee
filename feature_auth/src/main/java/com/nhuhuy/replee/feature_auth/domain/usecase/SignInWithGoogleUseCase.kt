@@ -8,6 +8,7 @@ import com.nhuhuy.replee.core.model.error_handling.NetworkResult
 import com.nhuhuy.replee.core.model.error_handling.onFailure
 import com.nhuhuy.replee.core.model.error_handling.onSuccess
 import com.nhuhuy.replee.feature_auth.domain.repository.AuthRepository
+import timber.log.Timber
 import javax.inject.Inject
 
 class SignInWithGoogleUseCase @Inject constructor(
@@ -20,6 +21,7 @@ class SignInWithGoogleUseCase @Inject constructor(
             .then { account ->
                 sessionManager.getCurrentDeviceToken()
                     .then { token ->
+                        Timber.tag("Newest token: ").d("Token: $token")
                         accountRepository.createAccount(
                             account = account,
                             token = token

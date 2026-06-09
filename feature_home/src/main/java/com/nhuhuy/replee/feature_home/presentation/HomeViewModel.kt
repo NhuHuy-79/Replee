@@ -11,6 +11,7 @@ import com.nhuhuy.replee.core.model.chat.Conversation
 import com.nhuhuy.replee.core.model.chat.SearchHistoryResult
 import com.nhuhuy.replee.core.model.error_handling.onFailure
 import com.nhuhuy.replee.core.model.error_handling.onSuccess
+import com.nhuhuy.replee.core.network.manager.ConnectivityObserver
 import com.nhuhuy.replee.core.presentation.navigator.Chat
 import com.nhuhuy.replee.core.presentation.navigator.ConversationContext
 import com.nhuhuy.replee.core.presentation.navigator.Navigator
@@ -24,6 +25,7 @@ import com.nhuhuy.replee.feature_home.domain.usecase.conversation.GetSearchHisto
 import com.nhuhuy.replee.feature_home.domain.usecase.conversation.ObserveLocalConversationListUseCase
 import com.nhuhuy.replee.feature_home.domain.usecase.conversation.SaveConversationListUseCase
 import com.nhuhuy.replee.feature_home.presentation.state.HomeAction
+import com.nhuhuy.replee.feature_home.presentation.state.HomeCombineState
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -34,6 +36,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -45,6 +48,7 @@ class HomeViewModel @AssistedInject constructor(
     @Assisted private val currentUserId: String,
     private val navigator: Navigator,
     private val setUserOnlineUseCase: SetUserOnlineUseCase,
+    connectivityObserver: ConnectivityObserver,
     getSearchHistoryUseCase: GetSearchHistoryUseCase,
     observeLocalConversationListUseCase: ObserveLocalConversationListUseCase,
     private val saveConversationListUseCase: SaveConversationListUseCase,
@@ -58,6 +62,23 @@ class HomeViewModel @AssistedInject constructor(
         MutableStateFlow(com.nhuhuy.replee.feature_home.presentation.state.HomeState())
     override val state: StateFlow<com.nhuhuy.replee.feature_home.presentation.state.HomeState>
         get() = _state.asStateFlow()
+
+    private val conversationListState =
+        observeLocalConversationListUseCase(ownerId = currentUserId).map { list ->
+            ScreenState.Success(list)
+        }
+
+    val combineState = combine(
+        getSearchHistoryUseCase(currentUserId),
+        conversationListState,
+        connectivityObserver.observe()
+    ) { searchHistoryResult, conversationListState, networkStatus ->
+        HomeCombineState(
+            searchHistoryResult = searchHistoryResult,
+            conversationListState = conversationListState,
+            networkStatus = networkStatus
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeCombineState())
 
     private var listenConversationJob: Job? = null
 

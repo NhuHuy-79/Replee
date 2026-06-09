@@ -2,7 +2,6 @@ package com.nhuhuy.replee.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.nhuhuy.replee.LocalNetworkStatus
 import com.nhuhuy.replee.core.common.di.ScopeHolder
 import com.nhuhuy.replee.core.common.di.ScopeId
 import com.nhuhuy.replee.core.presentation.navigator.Chat
@@ -12,17 +11,13 @@ import com.nhuhuy.replee.feature_chat.navigation.ChatRoute
 import com.nhuhuy.replee.feature_chat.navigation.OptionRoute
 import com.nhuhuy.replee.feature_chat.navigation.PinRoute
 import com.nhuhuy.replee.feature_chat.navigation.SearchRoute
-import com.nhuhuy.replee.feature_home.navigation.ConversationRoute
+import com.nhuhuy.replee.feature_home.navigation.HomeRoute
 
 fun EntryProviderScope<NavKey>.chatGraph(
     scopeHolder: ScopeHolder,
 ) {
     entry<Home> { screen ->
-        val networkStatus = LocalNetworkStatus.current
-        ConversationRoute(
-            uid = screen.uid,
-            networkStatus = networkStatus
-        )
+        HomeRoute(uid = screen.uid)
     }
 
     entry<Chat.ChatRoom> { screen ->
