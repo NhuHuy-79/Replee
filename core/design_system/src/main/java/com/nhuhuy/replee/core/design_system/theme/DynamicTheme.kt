@@ -21,6 +21,7 @@ fun DynamicRepleeTheme(
 
     DynamicMaterialTheme(
         state = state,
+        typography = AppTypography,
         content = content,
         animate = true
     )

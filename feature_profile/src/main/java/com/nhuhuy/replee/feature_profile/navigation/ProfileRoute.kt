@@ -31,7 +31,7 @@ import timber.log.Timber
 @Composable
 fun ProfileRoute() = BoxContainer {
     val viewModel: ProfileViewModel = hiltViewModel()
-    val context: Context = LocalContext.current
+    val context: Context = LocalContext.current.applicationContext
     val profileActionResult by viewModel.profileActionResult.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onAction = viewModel::onAction
@@ -50,6 +50,7 @@ fun ProfileRoute() = BoxContainer {
             ProfileEvent.GoToAbout -> {}
             is ProfileEvent.UpdatePassword.Failure -> {
                 // Handle failure if needed, e.g., show a snackbar or toast
+                context.showShortToast(R.string.update_password_failed)
             }
 
             ProfileEvent.UpdatePassword.Success -> {
