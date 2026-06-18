@@ -20,11 +20,11 @@ class LoginWithEmailUseCase @Inject constructor(
         return authRepository.loginWithEmail(
             email = email,
             password = password
-        ).then {
+        ).then { uid ->
             sessionManager.getCurrentDeviceToken()
                 .then { token ->
                     Timber.d("Newest token: $token")
-                    accountRepository.updateDeviceToken(token)
+                    accountRepository.updateDeviceToken(token = token, uid = uid)
                 }
         }.then {
             authRepository.provideAuthenticateToken().onSuccess { token ->

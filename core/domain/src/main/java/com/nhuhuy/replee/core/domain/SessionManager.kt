@@ -14,5 +14,6 @@ interface SessionManager {
     suspend fun getNewAuthenticatedToken(): String
     suspend fun getCurrentDeviceToken(): NetworkResult<String>
     suspend fun logOut()
+    suspend fun removeRegisteredAccount(uid: String)
 }
 

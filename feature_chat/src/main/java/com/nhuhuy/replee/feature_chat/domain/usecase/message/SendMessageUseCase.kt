@@ -45,14 +45,24 @@ class SendMessageUseCase @Inject constructor(
         return messageRepository.sendMessage(message = message)
             .onSuccess {
                 pushNotificationRepository.pushNotification(message)
-                syncManager.updateMessageStatus(
-                    messageId = message.messageId,
-                    status = MessageStatus.SYNCED
-                )
-                syncManager.updateConversationStatus(
-                    conversationId = conversationId,
-                    synced = true
-                )
+                    .onSuccess {
+                        syncManager.updateMessageStatus(
+                            messageId = message.messageId,
+                            status = MessageStatus.SYNCED
+                        )
+                        syncManager.updateConversationStatus(
+                            conversationId = conversationId,
+                            synced = true
+                        )
+                    }
+                    .onFailure {
+                        // Nếu mất mạng hoặc lỗi nghiêm trọng, chuyển sang FAILED để retry
+                        syncManager.updateMessageStatus(
+                            messageId = message.messageId,
+                            status = MessageStatus.FAILED
+                        )
+                        workerScheduler.scheduleMessageSyncWorker()
+                    }
             }
             .onFailure {
                 syncManager.updateMessageStatus(

@@ -82,4 +82,8 @@ class SessionManagerImp @Inject constructor(
         auth.signOut()
     }
 
+    override suspend fun removeRegisteredAccount(uid: String) {
+        TODO("Not yet implemented")
+    }
+
 }

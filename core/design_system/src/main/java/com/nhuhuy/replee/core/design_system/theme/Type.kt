@@ -70,6 +70,7 @@ val AppTypography = Typography(
         fontFamily = NunitoFont,
         platformStyle = defaultPlatformTextStyle
     ),
+
     bodyMedium = baseline.bodyMedium.copy(
         fontFamily = NunitoFont,
         platformStyle = defaultPlatformTextStyle

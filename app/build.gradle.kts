@@ -19,7 +19,6 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":core:database"))
     implementation(project(":core:data"))
-    implementation(project(":core:test"))
     implementation(project(":core:design_system"))
     implementation(project(":core:presentation"))
     implementation(project(":core:sync"))

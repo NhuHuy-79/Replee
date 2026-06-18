@@ -14,9 +14,9 @@ kotlin {
 
 
 dependencies{
-    api(libs.junit)
-    api(libs.turbine)
-    api(libs.kotlinx.coroutines.test)
-    api(libs.mockk)
-    api(libs.truth)
+    implementation(libs.junit)
+    implementation(libs.turbine)
+    implementation(libs.kotlinx.coroutines.test)
+    implementation(libs.mockk)
+    implementation(libs.truth)
 }

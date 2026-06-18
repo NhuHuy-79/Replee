@@ -8,7 +8,7 @@ interface AccountActionRepository {
     suspend fun createAccount(token: String, account: Account): NetworkResult<Account>
     suspend fun fetchAccount(uid: String): NetworkResult<String>
     suspend fun fetchAccountList(uids: List<String>): NetworkResult<Unit>
-    suspend fun updateDeviceToken(token: String): NetworkResult<Unit>
+    suspend fun updateDeviceToken(token: String, uid: String? = null): NetworkResult<Unit>
     suspend fun updateBlockedUsers(otherUser: String): NetworkResult<Unit>
     suspend fun removeUserFromBlockedList(uid: String): NetworkResult<Unit>
     suspend fun updateHistory(ownerId: String, list: List<SearchHistoryResult>)

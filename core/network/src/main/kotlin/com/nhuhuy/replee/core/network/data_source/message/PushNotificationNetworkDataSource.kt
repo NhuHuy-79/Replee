@@ -28,10 +28,13 @@ class PushNotificationNetworkDataSourceImp @Inject constructor(
         authenticationId: String,
         request: ConversationNotificationRequest
     ) {
-        fcmApi.sendNotification(
+        val response = fcmApi.sendNotification(
             bearerToken = "Bearer $authenticationId",
             deviceToken = deviceToken,
             request = request
         )
+        if (!response.isSuccessful) {
+            throw Exception("FCM Notification failed with code: ${response.code()}")
+        }
     }
 }

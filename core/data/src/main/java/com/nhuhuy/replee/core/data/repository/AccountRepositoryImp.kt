@@ -58,15 +58,17 @@ class AccountRepositoryImp @Inject constructor(
         }
     }
 
-    override suspend fun updateDeviceToken(token: String): NetworkResult<Unit> {
+    override suspend fun updateDeviceToken(token: String, uid: String?): NetworkResult<Unit> {
         return execute {
-            val uid = sessionManager.getUserIdOrNull()
+            val currentUid = uid ?: sessionManager.getUserIdOrNull()
 
-            if (uid != null) {
-                accountLocalDataSource.updateDeviceToken(uid = uid, token = token)
-                accountNetworkDataSource.updateDeviceToken(uid, token)
+            if (currentUid != null) {
+                accountLocalDataSource.updateDeviceToken(uid = currentUid, token = token)
+                accountNetworkDataSource.updateDeviceToken(currentUid, token)
+            } else {
+                Timber.e("Uid is null, cannot update device token!")
+                throw IllegalStateException("Uid is null, cannot update device token!")
             }
-            Timber.e("Uid is nullable, need to work manager!")
         }
     }
 

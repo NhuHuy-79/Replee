@@ -72,10 +72,6 @@ class MessageRepositoryImp @Inject constructor(
             val dto = message.toMessageDTO().copy(status = MessageStatus.SYNCED)
             networkTransactionRunner.sendMessageAndUpdateConversation(dto)
 
-            messageLocalDataSource.updateMessageStatus(
-                status = MessageStatus.SYNCED,
-                messageId = message.messageId
-            )
             message.messageId
         }
     }

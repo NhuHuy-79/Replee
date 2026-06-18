@@ -3,9 +3,9 @@ package com.nhuhuy.replee.service
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.nhuhuy.replee.core.domain.SessionManager
+import com.nhuhuy.replee.core.domain.repository.ConversationRepository
 import com.nhuhuy.replee.core.domain.usecase.UpdateDeviceTokenUseCase
 import com.nhuhuy.replee.core.domain.worker.WorkerScheduler
-import com.nhuhuy.replee.core.domain.repository.ConversationRepository
 import com.nhuhuy.replee.feature_chat.utils.ChatSessionManager
 import com.nhuhuy.replee.notification.NotificationParser
 import dagger.hilt.android.AndroidEntryPoint
@@ -19,7 +19,7 @@ import timber.log.Timber
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class PushNotificationService() : FirebaseMessagingService() {
+class PushNotificationService : FirebaseMessagingService() {
     @Inject
     lateinit var updateDeviceTokenUseCase: UpdateDeviceTokenUseCase
 
@@ -45,6 +45,7 @@ class PushNotificationService() : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         scope.launch {
+            Timber.d("Device: $token")
             updateDeviceTokenUseCase(token)
         }
         super.onNewToken(token)

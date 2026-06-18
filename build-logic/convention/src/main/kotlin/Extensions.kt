@@ -131,7 +131,7 @@ internal fun Project.configureApplicationBuildTypes(
 
                 proguardFiles(
                     getDefaultProguardFile("proguard-android-optimize.txt"),
-                    "proguard-rules.pro"
+                    "new-proguard-rules.pro"
                 )
                 signingConfig = signingConfigs.getByName("release")
                 buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$cleanWebClientId\"")
