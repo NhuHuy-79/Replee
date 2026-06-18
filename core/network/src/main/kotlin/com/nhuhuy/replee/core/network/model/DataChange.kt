@@ -66,14 +66,9 @@ inline fun <reified T> Query.observeMultipleDataChanges(): Flow<List<DataChange<
 
             Timber.tag("Firestore").d("fromCache=${snapshot.metadata.isFromCache}")
 
-            /*if (snapshot.metadata.hasPendingWrites()) return@addSnapshotListener
-*/
-            if (snapshot.metadata.isFromCache.not() && snapshot.documentChanges.size == snapshot.size()) {
-                Timber.tag("Firestore").d("Ignoring snapshot with pending writes")
-
-            }
-
             val changes = snapshot.documentChanges.mapNotNull { change ->
+                if (change.document.metadata.hasPendingWrites()) return@mapNotNull null
+
                 when (change.type) {
                     DocumentChange.Type.ADDED,
                     DocumentChange.Type.MODIFIED -> {
@@ -103,7 +98,7 @@ inline fun <reified T : Any> DocumentReference.observeDataChange(): Flow<DataCha
             }
 
             val data = snapshot?.toObject<T>()
-            if (data != null) {
+            if (data != null && snapshot.metadata.hasPendingWrites().not()) {
                 trySend(DataChange.Upsert(data))
             } else if (snapshot?.exists() == false) {
                 trySend(DataChange.Delete(snapshot.id))

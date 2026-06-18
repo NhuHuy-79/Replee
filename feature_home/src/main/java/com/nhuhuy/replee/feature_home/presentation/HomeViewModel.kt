@@ -7,8 +7,6 @@ import com.nhuhuy.replee.core.common.base.reduce
 import com.nhuhuy.replee.core.data.mapper.toScreenState
 import com.nhuhuy.replee.core.domain.usecase.GetCurrentAccountUseCase
 import com.nhuhuy.replee.core.domain.usecase.SearchAccountByEmailUseCase
-import com.nhuhuy.replee.core.model.chat.Conversation
-import com.nhuhuy.replee.core.model.chat.SearchHistoryResult
 import com.nhuhuy.replee.core.model.error_handling.onFailure
 import com.nhuhuy.replee.core.model.error_handling.onSuccess
 import com.nhuhuy.replee.core.network.manager.ConnectivityObserver
@@ -82,9 +80,6 @@ class HomeViewModel @AssistedInject constructor(
 
     private var listenConversationJob: Job? = null
 
-    val searchHistory: StateFlow<List<SearchHistoryResult>> = getSearchHistoryUseCase(currentUserId)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
     init {
         listenToNetworkConversation()
         listenToNewConversationUser()
@@ -96,13 +91,6 @@ class HomeViewModel @AssistedInject constructor(
         }
 
     }
-
-    val conversationState: StateFlow<ScreenState<List<Conversation>>> =
-        observeLocalConversationListUseCase(ownerId = currentUserId).map { list ->
-            ScreenState.Success(list)
-        }.stateIn(
-            viewModelScope, SharingStarted.WhileSubscribed(5000), ScreenState.Loading
-        )
 
     private fun listenToNetworkConversation() {
         listenConversationJob?.cancel()

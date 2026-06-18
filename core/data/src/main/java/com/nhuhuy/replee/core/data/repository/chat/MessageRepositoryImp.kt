@@ -64,7 +64,7 @@ class MessageRepositoryImp @Inject constructor(
                     ownerId = message.senderId,
                     otherUserId = message.receiverId
                 )
-
+                Timber.d("MessageStatus: ${message.status}")
                 val entity = message.toMessageEntity()
                 messageLocalDataSource.upsertMessage(message = entity)
                 conversationLocalDataSource.updateLastMessage(message = entity)
