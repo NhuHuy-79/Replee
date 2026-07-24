@@ -18,9 +18,7 @@
 
 
 <p align="center">
-  <img src="./screenshot/screnshot_1.jpg" width="25%" />
-  <img src="./screenshot/screenshot_2.jpg" width="25%" /> 
-  <img src="./screenshot/screenshot_3.jpg" width="25%" />
+ [![Replee Demo](https://img.youtube.com/vi/6Rg0WBaO_Yo/0.jpg)](https://www.youtube.com/watch?v=6Rg0WBaO_Yo)
 </p>
 
 ## 🧰 Tech Stack & Open Source Libraries
