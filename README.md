@@ -18,7 +18,7 @@
 
 
 <p align="center">
- [![Replee Demo](https://img.youtube.com/vi/6Rg0WBaO_Yo/0.jpg)](https://www.youtube.com/watch?v=6Rg0WBaO_Yo)
+ Check out the [Replee Demo Video](https://www.youtube.com/watch?v=6Rg0WBaO_Yo) on YouTube.
 </p>
 
 ## 🧰 Tech Stack & Open Source Libraries
